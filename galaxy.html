@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Galaxy — token usage</title>
+<title>Orbit map — token usage</title>
 <style>
   :root{
     --fg: var(--foreground, #e9e9ee);
@@ -17,107 +17,92 @@
     --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
   }
   *{box-sizing:border-box}
-  html.standalone{background:#05060a}
+  html.standalone{background:#04050a}
   html,body{margin:0;padding:0;background:transparent;color:var(--fg);
     font-family:var(--font-sans, ui-sans-serif, -apple-system, "SF Pro Text", Inter, Segoe UI, Roboto, sans-serif);
     -webkit-font-smoothing:antialiased}
   .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
   ::selection{background:rgba(167,139,250,.35)}
-
-  .shell{max-width:1600px;margin:0 auto;padding:16px 18px 26px}
-  header.bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 16px;margin-bottom:10px}
-  h1{font-size:17px;font-weight:600;margin:0;letter-spacing:-.01em;
-    background:linear-gradient(105deg,var(--v1),var(--v2) 48%,var(--v3));
-    -webkit-background-clip:text;background-clip:text;color:transparent}
-  .sub{font-size:11.5px;color:var(--muted)}
-  .links{margin-left:auto;display:flex;gap:8px}
-  .lnk{font-size:11.5px;color:var(--muted);text-decoration:none;border:1px solid var(--line);
-    border-radius:9px;padding:5px 10px;cursor:pointer;background:transparent}
+  .shell{max-width:1680px;margin:0 auto;padding:18px 20px 26px}
+  .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  h1{font-size:clamp(26px,3.6vw,40px);font-weight:600;margin:0 0 6px;letter-spacing:-.03em;line-height:1.03}
+  .lede{font-size:13.5px;color:var(--muted);margin:0 0 14px;line-height:1.5;max-width:70ch}
+  .toprow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+  .ctrls{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.03)}
+  .seg button{background:transparent;border:0;color:var(--muted);font:inherit;font-size:12.5px;
+    padding:8px 14px;cursor:pointer;transition:.18s}
+  .seg button:hover{color:var(--fg)}
+  .seg button.on{color:#07080d;background:linear-gradient(120deg,var(--v1),var(--v3));font-weight:600}
+  .lnk{font-size:12.5px;color:var(--muted);text-decoration:none;border:1px solid var(--line);
+    border-radius:12px;padding:8px 13px;background:transparent;cursor:pointer}
   .lnk:hover{color:var(--fg);border-color:color-mix(in oklab, var(--ac) 45%, var(--line))}
-
-  .stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
-  @media (max-width:980px){.stage{grid-template-columns:1fr}}
-
-  .sky{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;
-    background:
-      radial-gradient(1200px 620px at 50% 48%, rgba(167,139,250,.10), transparent 62%),
-      radial-gradient(760px 420px at 18% 88%, rgba(56,189,248,.08), transparent 66%),
-      radial-gradient(680px 380px at 84% 12%, rgba(232,121,249,.07), transparent 66%),
-      #05060a}
-  .sky:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.9;
-    background-image:
-      radial-gradient(1px 1px at 12% 22%, #fff, transparent),
-      radial-gradient(1.3px 1.3px at 68% 14%, #dbe7ff, transparent),
-      radial-gradient(1px 1px at 34% 68%, #fff, transparent),
-      radial-gradient(1.1px 1.1px at 82% 62%, #ffe9c7, transparent),
-      radial-gradient(1px 1px at 52% 38%, #fff, transparent),
-      radial-gradient(1px 1px at 8% 76%, #e9d5ff, transparent),
-      radial-gradient(1.2px 1.2px at 92% 30%, #fff, transparent),
-      radial-gradient(1px 1px at 44% 8%, #cfe3ff, transparent);
-    background-size:420px 420px;background-repeat:repeat}
-  .sky::after{content:"";position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(closest-side at 50% 50%, transparent 55%, rgba(0,0,0,.35))}
-
-  svg#galaxy{display:block;width:100%;height:auto;position:relative;z-index:2}
-  .sys{cursor:pointer;transform-box:view-box;transform-origin:50% 50%;
-    transition:transform .7s cubic-bezier(.22,1,.36,1), opacity .5s}
-  .sys.faded{opacity:.22}
-  .sys .hit{fill:transparent}
-  .planet{cursor:pointer;transition:opacity .2s}
-  .planet:hover{opacity:1}
-  .spinner{transform-box:view-box;animation-name:gx-spin;animation-timing-function:linear;
-    animation-iteration-count:infinite}
-  @keyframes gx-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-  .core-label{font-size:11px;fill:currentColor;opacity:.5;font-family:var(--mono)}
-
-  .panel{border:1px solid var(--line);border-radius:18px;background:var(--card-bg);padding:16px;
-    position:sticky;top:14px}
+  .stage{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start;margin-top:14px}
+  @media (max-width:1040px){.stage{grid-template-columns:1fr}}
+  .skywrap{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;
+    background:#04050a;box-shadow:0 40px 80px -60px rgba(120,90,255,.55)}
+  canvas{display:block;width:100%;touch-action:none;cursor:grab}
+  canvas.dragging{cursor:grabbing}
+  .hud{position:absolute;left:14px;bottom:12px;font-size:11px;color:rgba(233,233,238,.62);
+    font-family:var(--mono);pointer-events:none;text-shadow:0 1px 6px #000}
+  .hudbadge{position:absolute;left:14px;top:12px;font-size:11px;color:rgba(233,233,238,.72);
+    border:1px solid rgba(255,255,255,.14);background:rgba(6,7,14,.55);backdrop-filter:blur(6px);
+    border-radius:999px;padding:5px 11px;pointer-events:none}
+  .zoomtag{position:absolute;right:14px;bottom:12px;font-size:11px;color:rgba(233,233,238,.55);
+    font-family:var(--mono);pointer-events:none;text-shadow:0 1px 6px #000}
+  .panel{border:1px solid var(--line);border-radius:20px;background:var(--card-bg);padding:16px;position:sticky;top:14px}
   .panel h2{font-size:13px;margin:0 0 4px;font-weight:600}
-  .panel .hint{font-size:11.5px;color:var(--muted);line-height:1.5;margin:0 0 12px}
-  .empty{font-size:12px;color:var(--muted);line-height:1.6}
-  .d-name{font-family:var(--mono);font-size:15px;font-weight:600;word-break:break-all}
-  .d-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+  .panel .hint{font-size:11.5px;color:var(--muted);line-height:1.55;margin:0 0 12px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
   .tag{font-size:10.5px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted)}
   .tag.agent{color:var(--fg)}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
   .kv{font-size:11px;color:var(--muted)}
   .kv b{display:block;font-family:var(--mono);font-size:15px;color:var(--fg);font-weight:600;margin-top:2px}
-  .mix{display:flex;height:9px;border-radius:5px;overflow:hidden;margin:4px 0 10px;
-    background:rgba(255,255,255,.06)}
+  .mix{display:flex;height:9px;border-radius:5px;overflow:hidden;margin:4px 0 9px;background:rgba(255,255,255,.06)}
   .mix span{display:block;height:100%}
-  .mixkey{display:flex;flex-wrap:wrap;gap:10px;font-size:10.5px;color:var(--muted);margin-bottom:12px}
+  .mixkey{display:flex;flex-wrap:wrap;gap:9px;font-size:10.5px;color:var(--muted);margin-bottom:12px}
   .mixkey i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px}
-  .rank{font-size:11.5px;color:var(--muted);line-height:1.6}
+  .rank{font-size:11.5px;color:var(--muted);line-height:1.65}
   .rank b{color:var(--fg)}
-  .legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:11px;color:var(--muted)}
-  .legend i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:6px}
-  .tip{position:fixed;pointer-events:none;background:rgba(10,11,16,.96);backdrop-filter:blur(8px);
-    border:1px solid rgba(255,255,255,.15);border-radius:11px;padding:9px 11px;font-size:11.5px;
-    line-height:1.5;opacity:0;transition:opacity .1s;z-index:60;max-width:280px;
-    box-shadow:0 18px 44px -20px rgba(0,0,0,.9)}
-  .tip .th{font-weight:600;margin-bottom:3px}
-  .tip .row{display:flex;gap:12px;justify-content:space-between}
-  .tip .row span:last-child{font-family:var(--mono)}
-  @media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+  .moons{display:flex;flex-direction:column;gap:5px;margin-top:12px}
+  .moonbtn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;font-size:11.5px;
+    color:var(--fg);background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:10px;
+    padding:7px 9px;cursor:pointer}
+  .moonbtn:hover{border-color:color-mix(in oklab, var(--ac) 45%, var(--line))}
+  .moonbtn i{width:8px;height:8px;border-radius:50%;flex:none}
+  .moonbtn .m{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .moonbtn .t{font-family:var(--mono);color:var(--muted);font-size:10.5px}
+  @media (prefers-reduced-motion: reduce){*{transition:none !important}}
+  @media (max-width:620px){.hud{display:none}.zoomtag{right:10px}}   /* hint + zoom tag collide on phones */
   @media (max-width:560px){.shell{padding:12px 12px 20px}.panel{padding:13px}}
 </style>
 </head>
 <body>
 <div class="shell">
-  <header class="bar">
-    <h1>Galaxy</h1>
-    <span class="sub" id="galaxySub"></span>
-    <span class="links">
+  <div class="eyebrow">Orbit map</div>
+  <div class="toprow">
+    <div>
+      <h1>Your agents, from above</h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <div class="ctrls">
+      <div class="seg" id="modeSeg">
+        <button data-mode="full" class="on">full system</button>
+        <button data-mode="inner">inner five</button>
+      </div>
+      <button class="lnk" id="playBtn">▶ play</button>
+      <button class="lnk" id="resetBtn">reset view</button>
       <a class="lnk" href="./index.html">← dashboard</a>
-      <button class="lnk" data-hermes-send="Refresh the token usage dashboard and galaxy">refresh</button>
-    </span>
-  </header>
+    </div>
+  </div>
 
   <div class="stage">
-    <div class="sky" id="sky">
-      <svg id="galaxy" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid meet" role="img"
-           aria-label="Galaxy of agents and their models"></svg>
-      <div class="legend" id="legend" style="padding:0 14px 14px"></div>
+    <div class="skywrap" id="skywrap">
+      <canvas id="sky"></canvas>
+      <div class="hudbadge" id="hud">loading…</div>
+      <div class="hud">drag to rotate · scroll to zoom · click a body</div>
+      <div class="zoomtag" id="zoomtag"></div>
     </div>
 
     <aside class="panel">
@@ -127,100 +112,112 @@
     </aside>
   </div>
 </div>
-<div class="tip" id="tip"></div>
 
 <script>
-/* Galaxy layout + per-model detail maths for galaxy.html.
-   UMD: `window.Galaxy` in the browser, `require()` from node tests. */
+/* 3D orbit-map maths for galaxy.html: rotation, projection, orbital mechanics,
+   planet/moon sizing and hit testing. UMD: `window.Orbit3D` or `require()`. */
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
-  if (root) root.Galaxy = api;
+  if (root) root.Orbit3D = api;
 })(typeof self !== 'undefined' ? self : null, function () {
-  const GOLDEN = 2.399963229728653;   // radians
+  const D2R = Math.PI / 180;
+  const ARCHETYPES = ['gas', 'rocky', 'ice', 'banded', 'ocean'];
 
   function seeded(name) {
     let h = 2166136261;
     for (let i = 0; i < name.length; i++) { h ^= name.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return ((h >>> 0) % 10000) / 10000;
+    return ((h >>> 0) % 100000) / 100000;
   }
 
-  /* 38px for the smallest system, 96px for the biggest, log-ish in between */
-  function systemRadius(tokens, maxTokens) {
-    const share = maxTokens > 0 ? Math.max(0, tokens) / maxTokens : 0;
-    return 38 + 58 * Math.pow(share, 0.35);
+  /* yaw about Y, then pitch about X — a pure rotation, so lengths survive */
+  function rotate3(p, yawDeg, pitchDeg) {
+    const y = yawDeg * D2R, x = pitchDeg * D2R;
+    const nx = p.x * Math.cos(y) + p.z * Math.sin(y);
+    const nz = -p.x * Math.sin(y) + p.z * Math.cos(y);
+    const py = p.y * Math.cos(x) - nz * Math.sin(x);
+    const pz = p.y * Math.sin(x) + nz * Math.cos(x);
+    return { x: nx + 0, y: py + 0, z: pz + 0 };
   }
 
-  /* spiral placement, then push apart until nothing overlaps */
-  function galaxyLayout(items, opts) {
+  /* perspective projection; the origin always lands dead centre */
+  function project(p, cam, w, h) {
+    const r = rotate3(p, cam.yaw, cam.pitch);
+    const zc = r.z + cam.dist;
+    const f = cam.fov / Math.max(1, zc);
+    return { x: w / 2 + r.x * f * cam.zoom, y: h / 2 + r.y * f * cam.zoom,
+             scale: f * cam.zoom, depth: zc };
+  }
+
+  /* Kepler-flavoured: angular speed falls off with radius */
+  function speedFor(orbitR, base) {
+    return (base || 1.0) * Math.pow(30 / Math.max(1, orbitR), 1.5);
+  }
+
+  function archetypeFor(name) {
+    return ARCHETYPES[Math.floor(seeded(name) * ARCHETYPES.length) % ARCHETYPES.length];
+  }
+
+  /* planet = one agent: radius from token share, look from a stable hash */
+  function planetSpec(agent, opts) {
     const o = opts || {};
-    const W = o.width || 1600, H = o.height || 1000;
-    const pad = o.pad || 110, minDist = o.minDist || 200;
-    const cx = W / 2, cy = H / 2;
-    const n = items.length;
-    const max = Math.max.apply(null, items.map(function (i) { return i.tokens || 0; }).concat([1]));
-    const rMax = Math.min(W, H) / 2 - pad;
-
-    const nodes = items.map(function (it, i) {
-      const t = n <= 1 ? 0 : i / (n - 1);
-      const angle = i * GOLDEN + seeded(it.agent || it.key || String(i)) * 0.6;
-      const radius = Math.sqrt(t) * rMax;
-      return {
-        key: it.agent || it.key || String(i),
-        tokens: it.tokens || 0,
-        r: systemRadius(it.tokens || 0, max),
-        x: cx + Math.cos(angle) * radius,
-        y: cy + Math.sin(angle) * radius * 0.78,      // slightly flattened, galaxy-like
-      };
-    });
-
-    /* relaxation: keep systems from colliding without moving them far */
-    for (let pass = 0; pass < 240; pass++) {
-      let moved = false;
-      for (let a = 0; a < nodes.length; a++) {
-        for (let b = a + 1; b < nodes.length; b++) {
-          const dx = nodes[b].x - nodes[a].x, dy = nodes[b].y - nodes[a].y;
-          const dist = Math.hypot(dx, dy) || 0.001;
-          const need = Math.max(minDist, nodes[a].r + nodes[b].r + 26);
-          if (dist < need) {
-            const push = (need - dist) / 2;
-            const ux = dx / dist, uy = dy / dist;
-            nodes[a].x -= ux * push; nodes[a].y -= uy * push;
-            nodes[b].x += ux * push; nodes[b].y += uy * push;
-            moved = true;
-          }
-        }
-      }
-      for (const nd of nodes) {                        // keep inside the frame
-        nd.x = Math.min(W - pad, Math.max(pad, nd.x));
-        nd.y = Math.min(H - pad, Math.max(pad, nd.y));
-      }
-      if (!moved) break;
-    }
-    return nodes.map(function (nd) {
-      return { key: nd.key, tokens: nd.tokens, r: +nd.r.toFixed(2), x: +nd.x.toFixed(2), y: +nd.y.toFixed(2) };
-    });
+    const share = o.max > 0 ? Math.max(0, agent.tokens) / o.max : 0;
+    return {
+      name: agent.agent, tokens: agent.tokens, cost: agent.cost || 0, requests: agent.requests || 0,
+      r: +(8 + 22 * Math.pow(share, 0.32)).toFixed(2),
+      archetype: archetypeFor(agent.agent),
+      seed: seeded(agent.agent),
+      tilt: +(seeded(agent.agent + '#tilt') * 0.6 - 0.3).toFixed(3),
+    };
   }
 
-  /* planets = the models an agent used: bigger model -> bigger planet, further out */
-  function planetOrbits(models, opts) {
+  /* moons = the models an agent used: bigger model, bigger moon, further out */
+  function moonSpecs(models, opts) {
     const o = opts || {};
-    const inner = o.inner || 40, outer = o.outer || 84;
+    const pr = o.planetR || 16;
     const list = (models || []).slice().sort(function (a, b) { return b.tokens - a.tokens; });
     if (!list.length) return [];
     const max = Math.max.apply(null, list.map(function (m) { return m.tokens; }).concat([1]));
+    const inner = pr + 7, outer = inner + 6 + Math.min(26, list.length * 2.6);
     return list.map(function (m, i) {
-      const k = list.length === 1 ? 0.5 : 1 - i / (list.length - 1);   // biggest model orbits furthest out
-      const share = m.tokens / max;
+      const k = list.length === 1 ? 0.5 : i / (list.length - 1);
       return {
         model: m.model, provider: m.provider, agent: m.agent, tokens: m.tokens,
-        radius: +(5 + 11 * Math.pow(share, 0.4)).toFixed(2),
-        orbit: +(inner + (outer - inner) * (0.25 + 0.7 * k)).toFixed(2),
-        period: +(22 + 16 * seeded(m.model + m.agent)).toFixed(2),
-        phase: +((i * 360) / Math.max(1, list.length) + seeded(m.model) * 40).toFixed(1),
-        dir: seeded(m.agent + m.model) > 0.5 ? 1 : -1,
+        cost: m.cost || 0, requests: m.requests || 0,
+        r: +(2 + 5 * Math.pow(m.tokens / max, 0.4)).toFixed(2),
+        orbitR: +(inner + (outer - inner) * k).toFixed(2),
+        speed: +(speedFor(inner + (outer - inner) * k) * 1.9).toFixed(4),
+        phase: +(seeded(m.model + m.agent) * Math.PI * 2).toFixed(3),
+        inclination: +(seeded(m.agent + m.model + '#inc') * 0.5 - 0.25).toFixed(3),
       };
     });
+  }
+
+  /* rank 0 orbits at the inner edge, the last at the outer edge (sqrt spacing keeps
+     the crowded inner region readable) */
+  function orbitRadiusFor(rank, count, opts) {
+    const o = opts || {};
+    const inner = o.inner || 120, outer = o.outer || 560;
+    const t = count <= 1 ? 0 : Math.min(1, Math.max(0, rank) / (count - 1));
+    return inner + (outer - inner) * Math.pow(t, 0.78);
+  }
+
+  function visibleSet(agents, mode) {
+    const list = agents.filter(function (a) { return a.tokens > 0; });
+    if (mode === 'inner') return list.slice(0, 5);
+    return list;
+  }
+
+  /* smallest body whose screen disc covers the point wins, so moons beat their planet */
+  function hitTest(bodies, x, y) {
+    let best = -1, bestR = Infinity;
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i];
+      const d = Math.hypot(b.sx - x, b.sy - y);
+      const cover = Math.max(b.sr, 4);
+      if (d <= cover && cover < bestR) { best = b.i; bestR = cover; }
+    }
+    return best;
   }
 
   /* everything the detail panel needs about one model */
@@ -242,19 +239,21 @@
     };
   }
 
-  return { galaxyLayout: galaxyLayout, systemRadius: systemRadius, planetOrbits: planetOrbits,
-           detailFor: detailFor, seeded: seeded };
+  return { rotate3: rotate3, detailFor: detailFor, project: project, speedFor: speedFor, planetSpec: planetSpec,
+           moonSpecs: moonSpecs, orbitRadiusFor: orbitRadiusFor, visibleSet: visibleSet,
+           hitTest: hitTest, archetypeFor: archetypeFor, seeded: seeded, ARCHETYPES: ARCHETYPES };
 });
 
-const DATA = /*__DATA__*/ {"generated_at":"2026-12-24T13:38:07+00:00","range":{"start":"2025-08-08","end":"2026-12-24","days":68},"totals":{"input":201189687,"output":32380004,"cache_read":10288553195,"cache_write":84788442,"reasoning":13922927,"cost":2297.253702,"requests":50514,"tokens":10620834255},"undated":{"tokens":0,"share":0.0},"by_provider":[{"input":1753187,"output":14534661,"cache_read":3971580678,"cache_write":68220924,"reasoning":1463,"cost":1343.010223,"requests":15710,"tokens":4056090913,"provider":"anthropic"},{"input":42497301,"output":4681275,"cache_read":2622908933,"cache_write":171190,"reasoning":5379376,"cost":44.349251,"requests":8263,"tokens":2675638075,"provider":"opencode go"},{"input":43385698,"output":3188206,"cache_read":1123773971,"cache_write":0,"reasoning":1513588,"cost":449.20945,"requests":9663,"tokens":1171861463,"provider":"openai"},{"input":26452806,"output":2705941,"cache_read":1047465911,"cache_write":4501740,"reasoning":2836281,"cost":17.113489,"requests":6620,"tokens":1083962679,"provider":"opencode"},{"input":53040729,"output":3570273,"cache_read":823964877,"cache_write":0,"reasoning":2094228,"cost":308.418056,"requests":4308,"tokens":882670107,"provider":"google"},{"input":24928241,"output":1289935,"cache_read":398841756,"cache_write":174246,"reasoning":2097447,"cost":12.063859,"requests":5083,"tokens":427331625,"provider":"nous"},{"input":8362323,"output":2262262,"cache_read":285720695,"cache_write":11720342,"reasoning":0,"cost":118.246556,"requests":710,"tokens":308065622,"provider":"cursor"},{"input":180869,"output":44357,"cache_read":7640176,"cache_write":0,"reasoning":0,"cost":2.434833,"requests":4,"tokens":7865402,"provider":"zai"},{"input":230040,"output":83684,"cache_read":6197696,"cache_write":0,"reasoning":0,"cost":2.301667,"requests":88,"tokens":6511420,"provider":"zhipu"},{"input":164391,"output":14599,"cache_read":273430,"cache_write":0,"reasoning":0,"cost":0.077773,"requests":23,"tokens":452420,"provider":"stencil"},{"input":43013,"output":2324,"cache_read":185042,"cache_write":0,"reasoning":0,"cost":0.008134,"requests":21,"tokens":230379,"provider":"rig"},{"input":146657,"output":2025,"cache_read":30,"cache_write":0,"reasoning":0,"cost":0.019988,"requests":10,"tokens":148712,"provider":"ollama"},{"input":4100,"output":456,"cache_read":0,"cache_write":0,"reasoning":0,"cost":0.000424,"requests":2,"tokens":4556,"provider":"ollama-launch"},{"input":332,"output":6,"cache_read":0,"cache_write":0,"reasoning":544,"cost":0.0,"requests":2,"tokens":882,"provider":"lmstudio"},{"input":0,"output":0,"cache_read":0,"cache_write":0,"reasoning":0,"cost":0.0,"requests":7,"tokens":0,"provider":"xai"}],"by_agent":[{"input":340754,"output":12770928,"cache_read":3760682868,"cache_write":60557587,"reasoning":0,"cost":1213.526567,"requests":15165,"tokens":3834352137,"agent":"Claude Code"},{"input":68954207,"output":7388778,"cache_read":3670374844,"cache_write":4672930,"reasoning":8215657,"cost":61.463495,"requests":14886,"tokens":3759606416,"agent":"OpenCode"},{"input":40504371,"output":2975554,"cache_read":1096202673,"cache_write":0,"reasoning":1513588,"cost":438.165478,"requests":9637,"tokens":1141196186,"agent":"Codex CLI"},{"input":39680130,"output":3013942,"cache_read":712758124,"cache_write":0,"reasoning":1930465,"cost":267.316875,"requests":3783,"tokens":757382661,"agent":"Antigravity CLI"},{"input":24928285,"output":1296597,"cache_read":399667771,"cache_write":248159,"reasoning":2098910,"cost":12.412581,"requests":5083,"tokens":428239722,"agent":"Hermes"},{"input":12045318,"output":3088265,"cache_read":392638710,"cache_write":16342929,"reasoning":0,"cost":190.839802,"requests":879,"tokens":424115222,"agent":"Cursor"},{"input":208338,"output":1202420,"cache_read":137875124,"cache_write":2966837,"reasoning":0,"cost":66.117098,"requests":461,"tokens":142252719,"agent":"Oh My Pi"},{"input":14297912,"output":559830,"cache_read":112155385,"cache_write":0,"reasoning":163763,"cost":45.110139,"requests":530,"tokens":127176890,"agent":"Antigravity ext"},{"input":230040,"output":83684,"cache_read":6197696,"cache_write":0,"reasoning":0,"cost":2.301667,"requests":88,"tokens":6511420,"agent":"ZCode"},{"input":332,"output":6,"cache_read":0,"cache_write":0,"reasoning":544,"cost":0.0,"requests":2,"tokens":882,"agent":"LM Studio"}],"by_machine":[{"input":187745598,"output":28066976,"cache_read":8476415671,"cache_write":71235599,"reasoning":12587879,"cost":1941.927139,"requests":42337,"tokens":8776051723,"machine":"mac"},{"input":192099,"output":3506670,"cache_read":1520588276,"cache_write":13552843,"reasoning":2566,"cost":343.979684,"requests":3748,"tokens":1537842454,"machine":"pc"},{"input":13251990,"output":806358,"cache_read":291549248,"cache_write":0,"reasoning":1332482,"cost":11.346879,"requests":4429,"tokens":306940078,"machine":"this box"}],"by_model":[{"input":41716029,"output":4591250,"cache_read":2604083325,"cache_write":0,"reasoning":5346122,"cost":40.064155,"requests":8026,"tokens":2655736726,"provider":"opencode go","model":"deepseek-v4.1-flash","agent":"OpenCode"},{"input":16702,"output":6350934,"cache_read":1810720522,"cache_write":26471825,"reasoning":0,"cost":688.950918,"requests":7473,"tokens":1843559983,"provider":"anthropic","model":"claude-opus-5-5","agent":"Claude Code"},{"input":12439,"output":5256814,"cache_read":1506427811,"cache_write":23109701,"reasoning":0,"cost":293.02572,"requests":5596,"tokens":1534806765,"provider":"anthropic","model":"claude-sonnet-5-5","agent":"Claude Code"},{"input":21100692,"output":2095988,"cache_read":846401150,"cache_write":0,"reasoning":2658074,"cost":17.113489,"requests":4249,"tokens":872255904,"provider":"opencode","model":"deepseek-v4.1-flash","agent":"OpenCode"},{"input":23083494,"output":2418658,"cache_read":535517344,"cache_write":0,"reasoning":1399232,"cost":206.846434,"requests":2988,"tokens":562418728,"provider":"google","model":"gemini-4-neon","agent":"Antigravity CLI"},{"input":15728521,"output":1299942,"cache_read":438430727,"cache_write":0,"reasoning":461707,"cost":107.419722,"requests":3676,"tokens":455920897,"provider":"openai","model":"gpt-6.1-sol","agent":"Codex CLI"},{"input":16261299,"output":839023,"cache_read":354829184,"cache_write":0,"reasoning":822467,"cost":113.81324,"requests":3028,"tokens":372751973,"provider":"openai","model":"gpt-5.3-codex","agent":"Codex CLI"},{"input":8225848,"output":2225944,"cache_read":280370178,"cache_write":11586860,"reasoning":0,"cost":117.550105,"requests":702,"tokens":302408830,"provider":"cursor","model":"default","agent":"Cursor"},{"input":53389,"output":376032,"cache_read":300125781,"cache_write":1244736,"reasoning":0,"cost":68.871198,"requests":499,"tokens":301799938,"provider":"anthropic","model":"claude-sonnet-5","agent":"Claude Code"},{"input":6851654,"output":414627,"cache_read":217375616,"cache_write":0,"reasoning":475466,"cost":2.052395,"requests":898,"tokens":225117363,"provider":"nous","model":"deepseek-v4.1-flash","agent":"Hermes"},{"input":3493416,"output":327529,"cache_read":165280038,"cache_write":0,"reasoning":23831,"cost":108.113743,"requests":1402,"tokens":169124814,"provider":"openai","model":"gpt-6.3-astra","agent":"Codex CLI"},{"input":14097840,"output":511661,"cache_read":149511170,"cache_write":0,"reasoning":271952,"cost":38.237195,"requests":551,"tokens":164392623,"provider":"google","model":"gemini-4-hydrogen","agent":"Antigravity CLI"},{"input":16372289,"output":636465,"cache_read":131402240,"cache_write":0,"reasoning":1419742,"cost":0.0,"requests":2848,"tokens":149830736,"provider":"nous","model":"upstage/solar-mini-4-5:free","agent":"Hermes"},{"input":934,"output":1185497,"cache_read":137416652,"cache_write":2966837,"reasoning":0,"cost":66.031191,"requests":417,"tokens":141569920,"provider":"anthropic","model":"claude-opus-5-6","agent":"Oh My Pi"},{"input":1428646,"output":350557,"cache_read":123408141,"cache_write":4501740,"reasoning":6480,"cost":0.0,"requests":1341,"tokens":129695564,"provider":"opencode","model":"minimax-m2.5-free","agent":"OpenCode"},{"input":2759679,"output":409076,"cache_read":105950208,"cache_write":0,"reasoning":177345,"cost":84.366129,"requests":1030,"tokens":109296308,"provider":"openai","model":"gpt-5.6-sol","agent":"Codex CLI"},{"input":10195587,"output":426950,"cache_read":82123076,"cache_write":0,"reasoning":42127,"cost":24.970689,"requests":333,"tokens":92787740,"provider":"google","model":"gemini-4-hydrogen","agent":"Antigravity ext"},{"input":98298,"output":396299,"cache_read":66205407,"cache_write":1853685,"reasoning":0,"cost":60.015247,"requests":325,"tokens":68553689,"provider":"anthropic","model":"claude-opus-4-8","agent":"Claude Code"},{"input":1944343,"output":182766,"cache_read":65668224,"cache_write":0,"reasoning":123064,"cost":0.0,"requests":749,"tokens":67918397,"provider":"opencode","model":"glm-5.3-flash-free","agent":"OpenCode"},{"input":1639917,"output":143394,"cache_read":45129984,"cache_write":0,"reasoning":150021,"cost":9.958459,"requests":1135,"tokens":47063316,"provider":"nous","model":"glm-5.3","agent":"Hermes"},{"input":24457,"output":5738,"cache_read":38877845,"cache_write":1841655,"reasoning":0,"cost":37.361045,"requests":499,"tokens":40749695,"provider":"anthropic","model":"claude-opus-4-6","agent":"Claude Code"},{"input":3570297,"output":109301,"cache_read":26953906,"cache_write":0,"reasoning":104659,"cost":17.963377,"requests":134,"tokens":30738163,"provider":"google","model":"gemini-4-neon","agent":"Antigravity ext"},{"input":435515,"output":197950,"cache_read":27678256,"cache_write":1036843,"reasoning":0,"cost":15.105086,"requests":61,"tokens":29348564,"provider":"anthropic","model":"claude-4-sonnet","agent":"Cursor"},{"input":1533672,"output":77879,"cache_read":26736081,"cache_write":0,"reasoning":254262,"cost":18.124724,"requests":231,"tokens":28601894,"provider":"google","model":"gemini-4-carbon","agent":"Antigravity CLI"},{"input":1955982,"output":101754,"cache_read":22580352,"cache_write":0,"reasoning":0,"cost":8.799086,"requests":14,"tokens":24638088,"provider":"openai","model":"gpt-5.2-codex","agent":"Cursor"},{"input":346,"output":162463,"cache_read":17181917,"cache_write":1862358,"reasoning":0,"cost":24.294001,"requests":26,"tokens":19207084,"provider":"anthropic","model":"claude-opus-4-8-thinking-high","agent":"Cursor"},{"input":39151,"output":36135,"cache_read":15974501,"cache_write":1433835,"reasoning":0,"cost":4.360738,"requests":494,"tokens":17483622,"provider":"anthropic","model":"claude-haiku-4-5","agent":"Claude Code"},{"input":432645,"output":24267,"cache_read":12679680,"cache_write":0,"reasoning":4532,"cost":18.44608,"requests":142,"tokens":13141124,"provider":"openai","model":"gpt-6-astra","agent":"Codex CLI"},{"input":238,"output":142256,"cache_read":9640502,"cache_write":1380789,"reasoning":0,"cost":1.328037,"requests":119,"tokens":11163785,"provider":"anthropic","model":"claude-haiku-5-5","agent":"Claude Code"},{"input":19813,"output":38158,"cache_read":9444173,"cache_write":266783,"reasoning":0,"cost":5.854297,"requests":2,"tokens":9768927,"provider":"anthropic","model":"claude-4-6-opus-high-thinking","agent":"Cursor"},{"input":92,"output":69971,"cache_read":9023500,"cache_write":447317,"reasoning":0,"cost":5.43433,"requests":8,"tokens":9540880,"provider":"anthropic","model":"claude-sonnet-5-thinking-high","agent":"Cursor"},{"input":440786,"output":48831,"cache_read":8906752,"cache_write":0,"reasoning":15104,"cost":3.225147,"requests":129,"tokens":9411473,"provider":"openai","model":"gpt-5.2-codex","agent":"Codex CLI"},{"input":18098,"output":72709,"cache_read":7309249,"cache_write":974455,"reasoning":0,"cost":6.982679,"requests":18,"tokens":8374511,"provider":"anthropic","model":"claude-4-sonnet-thinking","agent":"Cursor"},{"input":180869,"output":44357,"cache_read":7640176,"cache_write":0,"reasoning":0,"cost":2.434833,"requests":4,"tokens":7865402,"provider":"zai","model":"glm-5.2-high","agent":"Cursor"},{"input":1132269,"output":22308,"cache_read":6207444,"cache_write":0,"reasoning":40945,"cost":0.0,"requests":123,"tokens":7402966,"provider":"opencode","model":"deepseek-v4.1-flash-free","agent":"OpenCode"},{"input":503,"output":44875,"cache_read":7027230,"cache_write":171190,"reasoning":0,"cost":1.050716,"requests":73,"tokens":7243798,"provider":"opencode go","model":"qwen4-max","agent":"OpenCode"},{"input":973851,"output":8633,"cache_read":5979776,"cache_write":0,"reasoning":7304,"cost":0.45473,"requests":138,"tokens":6969564,"provider":"openai","model":"codex-auto-review","agent":"Codex CLI"},{"input":230040,"output":83684,"cache_read":6197696,"cache_write":0,"reasoning":0,"cost":2.301667,"requests":88,"tokens":6511420,"provider":"zhipu","model":"glm-5.2","agent":"ZCode"},{"input":375,"output":27029,"cache_read":5978625,"cache_write":270029,"reasoning":0,"cost":3.686712,"requests":105,"tokens":6276058,"provider":"anthropic","model":"claude-sonnet-4-6","agent":"Claude Code"},{"input":95651,"output":132188,"cache_read":3367636,"cache_write":2610605,"reasoning":0,"cost":49.079561,"requests":28,"tokens":6206080,"provider":"anthropic","model":"claude-fable-5","agent":"Claude Code"},{"input":1072002,"output":111817,"cache_read":4990976,"cache_write":0,"reasoning":0,"cost":2.264543,"requests":21,"tokens":6174795,"provider":"openai","model":"gpt-5","agent":"Cursor"},{"input":712734,"output":49610,"cache_read":5146304,"cache_write":0,"reasoning":0,"cost":0.0,"requests":123,"tokens":5908648,"provider":"opencode","model":"glm-5-free","agent":"OpenCode"},{"input":292175,"output":12600,"cache_read":4511338,"cache_write":0,"reasoning":23136,"cost":0.362842,"requests":56,"tokens":4839249,"provider":"opencode go","model":"deepseek-v4-pro","agent":"OpenCode"},{"input":374733,"output":14004,"cache_read":3621760,"cache_write":0,"reasoning":3425,"cost":1.648108,"requests":56,"tokens":4013922,"provider":"opencode go","model":"kimi-k3.1-pro","agent":"OpenCode"},{"input":113861,"output":18546,"cache_read":3665280,"cache_write":0,"reasoning":6693,"cost":1.22343,"requests":52,"tokens":3804380,"provider":"opencode go","model":"glm-5.4","agent":"OpenCode"},{"input":50,"output":47070,"cache_read":3252874,"cache_write":303879,"reasoning":0,"cost":6.521657,"requests":25,"tokens":3603873,"provider":"anthropic","model":"claude-fable-5-2","agent":"Claude Code"},{"input":93258,"output":27756,"cache_read":2902529,"cache_write":133482,"reasoning":0,"cost":0.696451,"requests":2,"tokens":3157025,"provider":"cursor","model":"agent_review","agent":"Cursor"},{"input":134704,"output":9571,"cache_read":2776443,"cache_write":0,"reasoning":1156,"cost":0.654322,"requests":48,"tokens":2921874,"provider":"openai","model":"gpt-6.2-sol","agent":"Codex CLI"},{"input":2087,"output":10984,"cache_read":2798075,"cache_write":99116,"reasoning":6437,"cost":0.049289,"requests":0,"tokens":2916699,"provider":"nous","model":"claude-haiku-5-5","agent":"Hermes"},{"input":43217,"output":8562,"cache_read":2447988,"cache_write":0,"reasoning":0,"cost":0.0,"requests":6,"tokens":2499767,"provider":"cursor","model":"sonic","agent":"Cursor"},{"input":303277,"output":16462,"cache_read":1881270,"cache_write":0,"reasoning":14377,"cost":0.827303,"requests":55,"tokens":2215386,"provider":"google","model":"gemini-4-hydrogen-tiered-high","agent":"Antigravity ext"},{"input":937313,"output":3499,"cache_read":948632,"cache_write":0,"reasoning":0,"cost":4.008958,"requests":5,"tokens":1889444,"provider":"anthropic","model":"claude-opus-5-5","agent":"Antigravity CLI"},{"input":228751,"output":7117,"cache_read":1197133,"cache_write":0,"reasoning":2600,"cost":1.348771,"requests":8,"tokens":1435601,"provider":"google","model":"gemini-4-carbon","agent":"Antigravity ext"},{"input":57366,"output":10222,"cache_read":1166336,"cache_write":0,"reasoning":39166,"cost":0.003716,"requests":60,"tokens":1273090,"provider":"nous","model":"upstage/solar-mini-4-5","agent":"Hermes"},{"input":120136,"output":5759,"cache_read":1127208,"cache_write":0,"reasoning":142,"cost":1.648011,"requests":23,"tokens":1253245,"provider":"openai","model":"gpt-6.2-astra","agent":"Codex CLI"},{"input":278,"output":26824,"cache_read":1069416,"cache_write":34831,"reasoning":0,"cost":1.424392,"requests":8,"tokens":1131349,"provider":"anthropic","model":"claude-4-5-opus-high-thinking","agent":"Cursor"},{"input":75,"output":7796,"cache_read":969505,"cache_write":75130,"reasoning":6615,"cost":0.0,"requests":56,"tokens":1059121,"provider":"nous","model":"nous/welcome","agent":"Hermes"},{"input":44,"output":6662,"cache_read":826015,"cache_write":73913,"reasoning":1463,"cost":0.348722,"requests":0,"tokens":908097,"provider":"anthropic","model":"claude-sonnet-5-5","agent":"Hermes"},{"input":65783,"output":4315,"cache_read":620312,"cache_write":0,"reasoning":7337,"cost":0.0,"requests":30,"tokens":697747,"provider":"opencode","model":"muse-ember-1.1-free","agent":"OpenCode"},{"input":164391,"output":14599,"cache_read":273430,"cache_write":0,"reasoning":0,"cost":0.077773,"requests":23,"tokens":452420,"provider":"stencil","model":"meta/muse-glimmer-1.5","agent":"Oh My Pi"},{"input":12677,"output":2004,"cache_read":242627,"cache_write":0,"reasoning":0,"cost":0.004696,"requests":12,"tokens":257308,"provider":"openai","model":"gpt-6-luna","agent":"Codex CLI"},{"input":4,"output":433,"cache_read":111364,"cache_write":36848,"reasoning":0,"cost":0.325733,"requests":2,"tokens":148649,"provider":"anthropic","model":"claude-opus-5-6","agent":"Claude Code"},{"input":10939,"output":1719,"cache_read":119338,"cache_write":0,"reasoning":0,"cost":0.0,"requests":12,"tokens":131996,"provider":"rig","model":"flint-1.1","agent":"Oh My Pi"},{"input":130281,"output":34,"cache_read":0,"cache_write":0,"reasoning":0,"cost":0.018253,"requests":1,"tokens":130315,"provider":"ollama","model":"gemma4:31b-cloud","agent":"Codex CLI"},{"input":27811,"output":2245,"cache_read":44897,"cache_write":0,"reasoning":5019,"cost":0.099564,"requests":8,"tokens":79972,"provider":"google","model":"gemini-4-hydrogen-tiered-high","agent":"Antigravity CLI"},{"input":4853,"output":66447,"cache_read":0,"cache_write":0,"reasoning":0,"cost":0.0,"requests":86,"tokens":71300,"provider":"nous","model":"stealth/tinsel-alpha","agent":"Hermes"},{"input":10720,"output":365,"cache_read":43099,"cache_write":0,"reasoning":0,"cost":0.0,"requests":5,"tokens":54184,"provider":"rig","model":"gemma4:12b","agent":"Oh My Pi"},{"input":37749,"output":317,"cache_read":14336,"cache_write":0,"reasoning":0,"cost":0.0,"requests":3,"tokens":52402,"provider":"opencode","model":"mimo-v2.6-flash-free","agent":"OpenCode"},{"input":11253,"output":189,"cache_read":22600,"cache_write":0,"reasoning":0,"cost":0.0,"requests":3,"tokens":34042,"provider":"rig","model":"qwen3.5:9b","agent":"Oh My Pi"},{"input":30590,"output":80,"cache_read":0,"cache_write":0,"reasoning":381,"cost":0.0,"requests":2,"tokens":31051,"provider":"opencode","model":"nemotron-3.5-super-vl-free","agent":"OpenCode"},{"input":12276,"output":429,"cache_read":30,"cache_write":0,"reasoning":0,"cost":0.000979,"requests":6,"tokens":12735,"provider":"ollama","model":"devstral-small-2","agent":"Codex CLI"},{"input":10101,"output":51,"cache_read":5,"cache_write":0,"reasoning":0,"cost":0.008134,"requests":1,"tokens":10157,"provider":"rig","model":"qwen2.5-coder:7b","agent":"Oh My Pi"},{"input":4100,"output":1562,"cache_read":0,"cache_write":0,"reasoning":0,"cost":0.000756,"requests":3,"tokens":5662,"provider":"ollama","model":"gpt-oss:20b","agent":"OpenCode"},{"input":4100,"output":456,"cache_read":0,"cache_write":0,"reasoning":0,"cost":0.000424,"requests":2,"tokens":4556,"provider":"ollama-launch","model":"gpt-oss:20b","agent":"Codex CLI"},{"input":332,"output":6,"cache_read":0,"cache_write":0,"reasoning":544,"cost":0.0,"requests":2,"tokens":882,"provider":"lmstudio","model":"muse-glimmer-1.5-30b-mlx","agent":"LM Studio"},{"input":0,"output":0,"cache_read":0,"cache_write":0,"reasoning":0,"cost":0.0,"requests":7,"tokens":0,"provider":"xai","model":"cursor-grok-4.5-low-fast","agent":"Cursor"}],"daily_by_provider":{"2026-12-08":{"nous":{"tokens":29796122,"cost":1.366675,"requests":570,"input":3478925,"output":112922,"cache_read":25912187,"cache_write":99116,"reasoning":192972},"google":{"tokens":46214075,"cost":14.884011,"requests":247,"input":1256125,"output":223855,"cache_read":44663543,"cache_write":0,"reasoning":70552},"anthropic":{"tokens":2789263,"cost":0.810259,"requests":23,"input":100,"output":10940,"cache_read":2643626,"cache_write":133134,"reasoning":1463}},"2026-12-09":{"nous":{"tokens":4425952,"cost":1.148291,"requests":106,"input":472170,"output":18006,"cache_read":3919744,"cache_write":0,"reasoning":16032},"google":{"tokens":156479327,"cost":51.054232,"requests":663,"input":6746121,"output":811321,"cache_read":148549627,"cache_write":0,"reasoning":372258},"anthropic":{"tokens":139224499,"cost":46.897841,"requests":265,"input":937865,"output":451808,"cache_read":136995947,"cache_write":838879,"reasoning":0}},"2026-12-10":{"nous":{"tokens":31892938,"cost":5.035963,"requests":975,"input":1246954,"output":101563,"cache_read":30438912,"cache_write":0,"reasoning":105509},"anthropic":{"tokens":356540979,"cost":92.236936,"requests":1459,"input":3352,"output":1372345,"cache_read":348688203,"cache_write":6477079,"reasoning":0}},"2026-12-11":{"nous":{"tokens":3302386,"cost":0.003716,"requests":244,"input":417708,"output":25941,"cache_read":2785280,"cache_write":0,"reasoning":73457},"anthropic":{"tokens":127116118,"cost":42.681078,"requests":489,"input":1074,"output":441741,"cache_read":122730518,"cache_write":3942785,"reasoning":0},"google":{"tokens":150777165,"cost":46.532788,"requests":555,"input":14569862,"output":445138,"cache_read":135400237,"cache_write":0,"reasoning":361928},"opencode":{"tokens":697747,"cost":0.0,"requests":30,"input":65783,"output":4315,"cache_read":620312,"cache_write":0,"reasoning":7337}},"2026-12-12":{"nous":{"tokens":2926124,"cost":0.0,"requests":212,"input":451282,"output":18266,"cache_read":2391296,"cache_write":0,"reasoning":65280},"anthropic":{"tokens":117349711,"cost":41.399148,"requests":606,"input":1440,"output":623510,"cache_read":113893999,"cache_write":2830762,"reasoning":0},"opencode":{"tokens":81674,"cost":0.0,"requests":5,"input":50739,"output":519,"cache_read":29952,"cache_write":0,"reasoning":464},"google":{"tokens":40081405,"cost":17.99784,"requests":319,"input":1777780,"output":356842,"cache_read":37837702,"cache_write":0,"reasoning":109081}},"2026-12-13":{"nous":{"tokens":5222095,"cost":0.0,"requests":235,"input":603267,"output":25630,"cache_read":4502784,"cache_write":0,"reasoning":90414},"openai":{"tokens":84869340,"cost":33.578921,"requests":630,"input":2471503,"output":200466,"cache_read":82159872,"cache_write":0,"reasoning":37499},"anthropic":{"tokens":116500598,"cost":47.180891,"requests":690,"input":5018,"output":550914,"cache_read":113083114,"cache_write":2861552,"reasoning":0},"google":{"tokens":45726113,"cost":19.540704,"requests":268,"input":2260292,"output":274987,"cache_read":43045622,"cache_write":0,"reasoning":145212}},"2026-12-14":{"nous":{"tokens":2443787,"cost":0.0,"requests":215,"input":382255,"output":19797,"cache_read":1990912,"cache_write":0,"reasoning":50823},"openai":{"tokens":95012306,"cost":19.588704,"requests":798,"input":2720249,"output":328925,"cache_read":91814969,"cache_write":0,"reasoning":148163},"anthropic":{"tokens":171059337,"cost":62.673748,"requests":945,"input":2102,"output":836914,"cache_read":166325099,"cache_write":3895222,"reasoning":0},"google":{"tokens":40740202,"cost":17.528817,"requests":201,"input":2055253,"output":241093,"cache_read":38310517,"cache_write":0,"reasoning":133339}},"2026-12-15":{"nous":{"tokens":1616748,"cost":0.0,"requests":174,"input":330390,"output":21690,"cache_read":1221120,"cache_write":0,"reasoning":43548},"anthropic":{"tokens":269979150,"cost":111.345242,"requests":1780,"input":3886,"output":1465982,"cache_read":262580366,"cache_write":5928916,"reasoning":0},"opencode go":{"tokens":19901349,"cost":4.285096,"requests":237,"input":781272,"output":90025,"cache_read":18825608,"cache_write":171190,"reasoning":33254},"openai":{"tokens":164833063,"cost":43.017314,"requests":1022,"input":5878892,"output":438612,"cache_read":158373404,"cache_write":0,"reasoning":142155},"google":{"tokens":112735549,"cost":37.436966,"requests":517,"input":4456349,"output":260015,"cache_read":107752194,"cache_write":0,"reasoning":266991},"opencode":{"tokens":45141,"cost":0.0,"requests":3,"input":43315,"output":21,"cache_read":1792,"cache_write":0,"reasoning":13}},"2026-12-16":{"nous":{"tokens":4226406,"cost":0.0,"requests":316,"input":608529,"output":30090,"cache_read":3518208,"cache_write":0,"reasoning":69579}},"2026-12-17":{"nous":{"tokens":1824372,"cost":0.0,"requests":220,"input":406640,"output":21380,"cache_read":1348864,"cache_write":0,"reasoning":47488}},"2026-12-18":{"nous":{"tokens":2930281,"cost":0.0,"requests":248,"input":390685,"output":31794,"cache_read":2436096,"cache_write":0,"reasoning":71706}},"2026-12-19":{"nous":{"tokens":4993387,"cost":0.0,"requests":279,"input":569507,"output":38800,"cache_read":4248832,"cache_write":0,"reasoning":136248},"google":{"tokens":6005923,"cost":2.828138,"requests":71,"input":416775,"output":19169,"cache_read":5539354,"cache_write":0,"reasoning":30625},"anthropic":{"tokens":146488962,"cost":61.534612,"requests":1023,"input":2282,"output":741124,"cache_read":142668176,"cache_write":3077380,"reasoning":0},"openai":{"tokens":51247520,"cost":33.449871,"requests":441,"input":1345405,"output":105095,"cache_read":49780152,"cache_write":0,"reasoning":16868}},"2026-12-20":{"nous":{"tokens":13179985,"cost":2.456819,"requests":221,"input":272570,"output":23870,"cache_read":12824064,"cache_write":0,"reasoning":59481},"anthropic":{"tokens":195565283,"cost":89.397389,"requests":1225,"input":2618,"output":999886,"cache_read":189664321,"cache_write":4898458,"reasoning":0},"openai":{"tokens":78803671,"cost":48.86614,"requests":700,"input":1965698,"output":150334,"cache_read":76665699,"cache_write":0,"reasoning":21940},"google":{"tokens":150304164,"cost":50.5587,"requests":794,"input":4775676,"output":268913,"cache_read":144858785,"cache_write":0,"reasoning":400790},"opencode":{"tokens":879615508,"cost":17.113489,"requests":4369,"input":22207246,"output":2118153,"cache_read":852591186,"cache_write":0,"reasoning":2698923},"lmstudio":{"tokens":882,"cost":0.0,"requests":2,"input":332,"output":6,"cache_read":0,"cache_write":0,"reasoning":544}},"2026-12-21":{"nous":{"tokens":143802,"cost":0.0,"requests":11,"input":32521,"output":1063,"cache_read":104448,"cache_write":0,"reasoning":5770},"anthropic":{"tokens":74780524,"cost":25.178361,"requests":381,"input":1068,"output":247263,"cache_read":73641722,"cache_write":890471,"reasoning":0},"stencil":{"tokens":452420,"cost":0.077773,"requests":23,"input":164391,"output":14599,"cache_read":273430,"cache_write":0,"reasoning":0},"opencode go":{"tokens":2655736726,"cost":40.064155,"requests":8026,"input":41716029,"output":4591250,"cache_read":2604083325,"cache_write":0,"reasoning":5346122},"openai":{"tokens":15329315,"cost":8.832916,"requests":117,"input":221702,"output":24985,"cache_read":15081950,"cache_write":0,"reasoning":678}},"2026-12-23":{"nous":{"tokens":168439424,"cost":1.504024,"requests":338,"input":4708577,"output":269825,"cache_read":163075584,"cache_write":0,"reasoning":385438},"rig":{"tokens":230379,"cost":0.008134,"requests":21,"input":43013,"output":2324,"cache_read":185042,"cache_write":0,"reasoning":0},"anthropic":{"tokens":69305378,"cost":33.453185,"requests":181,"input":380,"output":611365,"cache_read":67157155,"cache_write":1536478,"reasoning":0}},"2026-12-24":{"nous":{"tokens":56897237,"cost":0.548371,"requests":577,"input":2197547,"output":145688,"cache_read":54454144,"cache_write":0,"reasoning":99858}},"2025-08-08":{"cursor":{"tokens":2782984,"cost":0.870458,"requests":29,"input":175759,"output":34830,"cache_read":2481907,"cache_write":90488,"reasoning":0}},"2025-08-09":{"cursor":{"tokens":19590035,"cost":7.128111,"requests":84,"input":1053101,"output":361280,"cache_read":16710416,"cache_write":1465238,"reasoning":0}},"2025-08-10":{"cursor":{"tokens":45655416,"cost":14.135515,"requests":79,"input":479064,"output":316942,"cache_read":42687261,"cache_write":2172149,"reasoning":0},"anthropic":{"tokens":11935813,"cost":5.748847,"requests":16,"input":9551,"output":57711,"cache_read":11493489,"cache_write":375062,"reasoning":0}},"2025-08-14":{"cursor":{"tokens":1237128,"cost":0.363492,"requests":1,"input":0,"output":3555,"cache_read":1179068,"cache_write":54505,"reasoning":0}},"2025-08-15":{"cursor":{"tokens":973657,"cost":0.257918,"requests":2,"input":0,"output":1914,"cache_read":961975,"cache_write":9768,"reasoning":0}},"2025-08-17":{"cursor":{"tokens":11447899,"cost":3.767688,"requests":22,"input":176996,"output":72697,"cache_read":10323496,"cache_write":874710,"reasoning":0}},"2025-08-19":{"cursor":{"tokens":27490941,"cost":7.895286,"requests":22,"input":208094,"output":162748,"cache_read":26514523,"cache_write":605576,"reasoning":0}},"2025-08-20":{"cursor":{"tokens":7495897,"cost":2.505865,"requests":9,"input":140159,"output":17994,"cache_read":7170057,"cache_write":167687,"reasoning":0}},"2025-08-21":{"cursor":{"tokens":26602700,"cost":7.051095,"requests":50,"input":317154,"output":116221,"cache_read":25299240,"cache_write":870085,"reasoning":0}},"2025-08-22":{"openai":{"tokens":4028943,"cost":1.458504,"requests":14,"input":308946,"output":61501,"cache_read":3658496,"cache_write":0,"reasoning":0},"cursor":{"tokens":10472708,"cost":3.376867,"requests":54,"input":217540,"output":87001,"cache_read":9545900,"cache_write":622267,"reasoning":0}},"2025-08-23":{"openai":{"tokens":762597,"cost":0.402644,"requests":4,"input":40254,"output":26535,"cache_read":695808,"cache_write":0,"reasoning":0},"cursor":{"tokens":20841140,"cost":6.046454,"requests":54,"input":463906,"output":94801,"cache_read":19553539,"cache_write":728894,"reasoning":0}},"2025-08-24":{"cursor":{"tokens":10598429,"cost":3.122519,"requests":35,"input":731095,"output":57731,"cache_read":9360841,"cache_write":448762,"reasoning":0},"openai":{"tokens":1383255,"cost":0.403395,"requests":3,"input":722802,"output":23781,"cache_read":636672,"cache_write":0,"reasoning":0}},"2025-08-25":{"anthropic":{"tokens":4761948,"cost":3.413956,"requests":12,"input":4964,"output":43087,"cache_read":4325900,"cache_write":387997,"reasoning":0},"cursor":{"tokens":11777794,"cost":3.407316,"requests":36,"input":297577,"output":61080,"cache_read":11056998,"cache_write":362139,"reasoning":0}},"2025-08-26":{"anthropic":{"tokens":21025314,"cost":12.924961,"requests":51,"input":439098,"output":169861,"cache_read":19168116,"cache_write":1248239,"reasoning":0},"cursor":{"tokens":12175541,"cost":3.737026,"requests":28,"input":108040,"output":70563,"cache_read":11326988,"cache_write":669950,"reasoning":0}},"2026-01-31":{"anthropic":{"tokens":1131349,"cost":1.424392,"requests":8,"input":278,"output":26824,"cache_read":1069416,"cache_write":34831,"reasoning":0},"cursor":{"tokens":14477854,"cost":5.692562,"requests":17,"input":212068,"output":157132,"cache_read":13151132,"cache_write":957522,"reasoning":0},"openai":{"tokens":24638088,"cost":8.799086,"requests":14,"input":1955982,"output":101754,"cache_read":22580352,"cache_write":0,"reasoning":0}},"2026-02-05":{"openai":{"tokens":9057299,"cost":2.982059,"requests":126,"input":329317,"output":48430,"cache_read":8664448,"cache_write":0,"reasoning":15104}},"2026-02-07":{"openai":{"tokens":17797564,"cost":5.939323,"requests":160,"input":879918,"output":60980,"cache_read":16813568,"cache_write":0,"reasoning":43098}},"2026-02-08":{"anthropic":{"tokens":3290267,"cost":2.246939,"requests":136,"input":10028,"output":1045,"cache_read":3034278,"cache_write":244916,"reasoning":0},"openai":{"tokens":8563990,"cost":3.430169,"requests":88,"input":807183,"output":22042,"cache_read":7709056,"cache_write":0,"reasoning":25709}},"2026-02-09":{"anthropic":{"tokens":14584767,"cost":9.592524,"requests":202,"input":1982,"output":1304,"cache_read":14069940,"cache_write":511541,"reasoning":0}},"2026-02-11":{"openai":{"tokens":21570171,"cost":6.062915,"requests":169,"input":555862,"output":61364,"cache_read":20912128,"cache_write":0,"reasoning":40817}},"2026-02-12":{"cursor":{"tokens":18826393,"cost":6.628953,"requests":18,"input":144384,"output":187810,"cache_read":17796136,"cache_write":698063,"reasoning":0}},"2026-02-13":{"cursor":{"tokens":3661315,"cost":1.666077,"requests":14,"input":65830,"output":33206,"cache_read":3068295,"cache_write":493984,"reasoning":0},"anthropic":{"tokens":7484194,"cost":5.738945,"requests":171,"input":3599,"output":1731,"cache_read":7145049,"cache_write":333815,"reasoning":0}},"2026-02-15":{"anthropic":{"tokens":992657,"cost":1.421948,"requests":26,"input":114,"output":193,"cache_read":830835,"cache_write":161515,"reasoning":0},"cursor":{"tokens":1333370,"cost":0.716838,"requests":4,"input":23,"output":22947,"cache_read":1058873,"cache_write":251527,"reasoning":0}},"2026-02-17":{"opencode":{"tokens":21100695,"cost":0.0,"requests":271,"input":1166851,"output":125543,"cache_read":19801821,"cache_write":0,"reasoning":6480},"openai":{"tokens":34770374,"cost":10.502985,"requests":379,"input":1256032,"output":106150,"cache_read":33337856,"cache_write":0,"reasoning":70336}},"2026-02-18":{"cursor":{"tokens":1344934,"cost":0.434746,"requests":10,"input":10933,"output":7658,"cache_read":1282797,"cache_write":43546,"reasoning":0},"openai":{"tokens":44378750,"cost":14.539512,"requests":385,"input":2106248,"output":140227,"cache_read":42022528,"cache_write":0,"reasoning":109747}},"2026-02-19":{"openai":{"tokens":22389779,"cost":6.266141,"requests":159,"input":854079,"output":36249,"cache_read":21463168,"cache_write":0,"reasoning":36283}},"2026-02-21":{"opencode":{"tokens":29596079,"cost":0.0,"requests":440,"input":206723,"output":104084,"cache_read":28085010,"cache_write":1200262,"reasoning":0},"anthropic":{"tokens":1272629,"cost":0.751379,"requests":26,"input":247,"output":87,"cache_read":1195338,"cache_write":76957,"reasoning":0}},"2026-02-22":{"openai":{"tokens":65013389,"cost":18.859363,"requests":545,"input":2401169,"output":109925,"cache_read":62344576,"cache_write":0,"reasoning":157719},"opencode":{"tokens":84907438,"cost":0.0,"requests":753,"input":767806,"output":170540,"cache_read":80667614,"cache_write":3301478,"reasoning":0},"anthropic":{"tokens":5686832,"cost":3.98289,"requests":117,"input":29216,"output":498,"cache_read":5077873,"cache_write":579245,"reasoning":0}},"2026-02-24":{"openai":{"tokens":80373026,"cost":23.880838,"requests":594,"input":3475422,"output":145404,"cache_read":76583552,"cache_write":0,"reasoning":168648},"anthropic":{"tokens":18151064,"cost":11.990848,"requests":200,"input":6476,"output":2408,"cache_read":17635793,"cache_write":506387,"reasoning":0}},"2026-02-25":{"anthropic":{"tokens":4029842,"cost":5.863728,"requests":61,"input":8346,"output":387,"cache_read":3331573,"cache_write":689536,"reasoning":0},"openai":{"tokens":78249104,"cost":24.575083,"requests":552,"input":4036855,"output":157083,"cache_read":73885056,"cache_write":0,"reasoning":170110}},"2026-02-26":{"anthropic":{"tokens":9768927,"cost":5.854297,"requests":2,"input":19813,"output":38158,"cache_read":9444173,"cache_write":266783,"reasoning":0}},"2026-07-01":{"anthropic":{"tokens":4520816,"cost":3.823325,"requests":90,"input":24719,"output":58933,"cache_read":4167574,"cache_write":269590,"reasoning":0},"zhipu":{"tokens":6511420,"cost":2.301667,"requests":88,"input":230040,"output":83684,"cache_read":6197696,"cache_write":0,"reasoning":0}},"2026-07-04":{"cursor":{"tokens":11887599,"cost":7.869893,"requests":22,"input":422681,"output":59958,"cache_read":11404960,"cache_write":0,"reasoning":0}},"2026-07-05":{"zai":{"tokens":7865402,"cost":2.434833,"requests":4,"input":180869,"output":44357,"cache_read":7640176,"cache_write":0,"reasoning":0},"cursor":{"tokens":42044145,"cost":30.289596,"requests":109,"input":2846991,"output":303829,"cache_read":38759843,"cache_write":133482,"reasoning":0},"anthropic":{"tokens":19359863,"cost":17.338278,"requests":31,"input":340,"output":194325,"cache_read":18031504,"cache_write":1133694,"reasoning":0}},"2026-07-11":{"anthropic":{"tokens":383993308,"cost":187.05676,"requests":821,"input":222972,"output":909606,"cache_read":376123399,"cache_write":6737331,"reasoning":0},"cursor":{"tokens":5253976,"cost":1.199847,"requests":10,"input":270150,"output":29568,"cache_read":4954258,"cache_write":0,"reasoning":0}},"2026-08-05":{"openai":{"tokens":1907168,"cost":2.30222,"requests":26,"input":260180,"output":3539,"cache_read":1640960,"cache_write":0,"reasoning":2489}},"2026-10-10":{"cursor":{"tokens":93767,"cost":0.082434,"requests":1,"input":20778,"output":797,"cache_read":72192,"cache_write":0,"reasoning":0},"openai":{"tokens":88995179,"cost":64.063234,"requests":861,"input":2081272,"output":327665,"cache_read":86435840,"cache_write":0,"reasoning":150402}},"2026-10-11":{"openai":{"tokens":85788595,"cost":25.858214,"requests":821,"input":2331224,"output":190905,"cache_read":83210240,"cache_write":0,"reasoning":56226}},"2026-10-18":{"openai":{"tokens":29294104,"cost":11.232847,"requests":184,"input":1089297,"output":111403,"cache_read":28034048,"cache_write":0,"reasoning":59356},"opencode":{"tokens":67918397,"cost":0.0,"requests":749,"input":1944343,"output":182766,"cache_read":65668224,"cache_write":0,"reasoning":123064},"ollama":{"tokens":148712,"cost":0.019988,"requests":10,"input":146657,"output":2025,"cache_read":30,"cache_write":0,"reasoning":0},"ollama-launch":{"tokens":4556,"cost":0.000424,"requests":2,"input":4100,"output":456,"cache_read":0,"cache_write":0,"reasoning":0}},"2026-11-02":{"openai":{"tokens":1344240,"cost":1.945075,"requests":29,"input":114860,"output":7453,"cache_read":1219584,"cache_write":0,"reasoning":2343},"anthropic":{"tokens":186523327,"cost":30.87719,"requests":442,"input":951,"output":474262,"cache_read":183999537,"cache_write":2048577,"reasoning":0}},"2026-11-07":{"openai":{"tokens":1967914,"cost":1.917294,"requests":31,"input":67372,"output":20418,"cache_read":1876608,"cache_write":0,"reasoning":3516}},"2026-11-11":{"anthropic":{"tokens":81120151,"cost":22.210956,"requests":358,"input":804,"output":367512,"cache_read":79703626,"cache_write":1048209,"reasoning":0},"openai":{"tokens":37370582,"cost":10.776087,"requests":267,"input":1368176,"output":94974,"cache_read":35876736,"cache_write":0,"reasoning":30696}},"2026-11-30":{"xai":{"tokens":0,"cost":0.0,"requests":7,"input":0,"output":0,"cache_read":0,"cache_write":0,"reasoning":0}},"2026-12-06":{"google":{"tokens":69305896,"cost":21.325941,"requests":299,"input":6602746,"output":191784,"cache_read":62431765,"cache_write":0,"reasoning":79601},"nous":{"tokens":1059121,"cost":0.0,"requests":56,"input":75,"output":7796,"cache_read":969505,"cache_write":75130,"reasoning":6615}},"2026-12-07":{"anthropic":{"tokens":97126154,"cost":29.841942,"requests":518,"input":1146,"output":366160,"cache_read":95152541,"cache_write":1606307,"reasoning":0},"nous":{"tokens":92011458,"cost":0.0,"requests":86,"input":8358639,"output":375814,"cache_read":82699776,"cache_write":0,"reasoning":577229},"google":{"tokens":64300288,"cost":28.729919,"requests":374,"input":8123750,"output":477156,"cache_read":55575531,"cache_write":0,"reasoning":123851}},"2026-12-22":{"openai":{"tokens":13698943,"cost":5.208185,"requests":452,"input":1595418,"output":69249,"cache_read":12033093,"cache_write":0,"reasoning":1183},"anthropic":{"tokens":50159409,"cost":24.458767,"requests":152,"input":346,"output":450986,"cache_read":48563067,"cache_write":1145010,"reasoning":0}},"2026-03-30":{"anthropic":{"tokens":626142,"cost":0.744866,"requests":22,"input":40,"output":4433,"cache_read":535397,"cache_write":86272,"reasoning":0}},"2026-06-14":{"anthropic":{"tokens":4294059,"cost":2.069487,"requests":55,"input":84,"output":22508,"cache_read":4192489,"cache_write":78978,"reasoning":0}},"2026-10-30":{"anthropic":{"tokens":155057421,"cost":44.358626,"requests":357,"input":770,"output":382224,"cache_read":153933891,"cache_write":740536,"reasoning":0},"openai":{"tokens":8423194,"cost":10.470412,"requests":92,"input":144381,"output":12758,"cache_read":8263552,"cache_write":0,"reasoning":2503}},"2026-10-31":{"anthropic":{"tokens":424185357,"cost":122.605731,"requests":805,"input":1788,"output":779111,"cache_read":418848143,"cache_write":4556315,"reasoning":0}},"2026-11-01":{"anthropic":{"tokens":569261983,"cost":100.659474,"requests":1396,"input":3142,"output":1244607,"cache_read":563982645,"cache_write":4031589,"reasoning":0}},"2026-11-03":{"anthropic":{"tokens":189047518,"cost":31.220472,"requests":568,"input":1188,"output":582908,"cache_read":186452846,"cache_write":2010576,"reasoning":0}}},"fx":{"base":"USD","date":"2026-12-23","rates":{"AUD":1.5393,"CAD":1.4381,"EUR":0.9365,"GBP":0.78357,"JPY":161.76},"fetched_at":"2026-12-24T13:23:03+00:00","source":"ECB via frankfurter.app"},"daily":[{"date":"2025-08-08","input":175759,"output":34830,"cache_read":2481907,"cache_write":90488,"reasoning":0,"cost":0.870458,"requests":29,"tokens":2782984},{"date":"2025-08-09","input":1053101,"output":361280,"cache_read":16710416,"cache_write":1465238,"reasoning":0,"cost":7.128111,"requests":84,"tokens":19590035},{"date":"2025-08-10","input":488615,"output":374653,"cache_read":54180750,"cache_write":2547211,"reasoning":0,"cost":19.884362,"requests":95,"tokens":57591229},{"date":"2025-08-14","input":0,"output":3555,"cache_read":1179068,"cache_write":54505,"reasoning":0,"cost":0.363492,"requests":1,"tokens":1237128},{"date":"2025-08-15","input":0,"output":1914,"cache_read":961975,"cache_write":9768,"reasoning":0,"cost":0.257918,"requests":2,"tokens":973657},{"date":"2025-08-17","input":176996,"output":72697,"cache_read":10323496,"cache_write":874710,"reasoning":0,"cost":3.767688,"requests":22,"tokens":11447899},{"date":"2025-08-19","input":208094,"output":162748,"cache_read":26514523,"cache_write":605576,"reasoning":0,"cost":7.895286,"requests":22,"tokens":27490941},{"date":"2025-08-20","input":140159,"output":17994,"cache_read":7170057,"cache_write":167687,"reasoning":0,"cost":2.505865,"requests":9,"tokens":7495897},{"date":"2025-08-21","input":317154,"output":116221,"cache_read":25299240,"cache_write":870085,"reasoning":0,"cost":7.051095,"requests":50,"tokens":26602700},{"date":"2025-08-22","input":526486,"output":148502,"cache_read":13204396,"cache_write":622267,"reasoning":0,"cost":4.835372,"requests":68,"tokens":14501651},{"date":"2025-08-23","input":504160,"output":121336,"cache_read":20249347,"cache_write":728894,"reasoning":0,"cost":6.449098,"requests":58,"tokens":21603737},{"date":"2025-08-24","input":1453897,"output":81512,"cache_read":9997513,"cache_write":448762,"reasoning":0,"cost":3.525914,"requests":38,"tokens":11981684},{"date":"2025-08-25","input":302541,"output":104167,"cache_read":15382898,"cache_write":750136,"reasoning":0,"cost":6.821272,"requests":48,"tokens":16539742},{"date":"2025-08-26","input":547138,"output":240424,"cache_read":30495104,"cache_write":1918189,"reasoning":0,"cost":16.661987,"requests":79,"tokens":33200855},{"date":"2026-01-31","input":2168328,"output":285710,"cache_read":36800900,"cache_write":992353,"reasoning":0,"cost":15.91604,"requests":39,"tokens":40247291},{"date":"2026-02-05","input":329317,"output":48430,"cache_read":8664448,"cache_write":0,"reasoning":15104,"cost":2.982059,"requests":126,"tokens":9057299},{"date":"2026-02-07","input":879918,"output":60980,"cache_read":16813568,"cache_write":0,"reasoning":43098,"cost":5.939323,"requests":160,"tokens":17797564},{"date":"2026-02-08","input":817211,"output":23087,"cache_read":10743334,"cache_write":244916,"reasoning":25709,"cost":5.677108,"requests":224,"tokens":11854257},{"date":"2026-02-09","input":1982,"output":1304,"cache_read":14069940,"cache_write":511541,"reasoning":0,"cost":9.592524,"requests":202,"tokens":14584767},{"date":"2026-02-11","input":555862,"output":61364,"cache_read":20912128,"cache_write":0,"reasoning":40817,"cost":6.062915,"requests":169,"tokens":21570171},{"date":"2026-02-12","input":144384,"output":187810,"cache_read":17796136,"cache_write":698063,"reasoning":0,"cost":6.628953,"requests":18,"tokens":18826393},{"date":"2026-02-13","input":69429,"output":34937,"cache_read":10213344,"cache_write":827799,"reasoning":0,"cost":7.405023,"requests":185,"tokens":11145509},{"date":"2026-02-15","input":137,"output":23140,"cache_read":1889708,"cache_write":413042,"reasoning":0,"cost":2.138786,"requests":30,"tokens":2326027},{"date":"2026-02-17","input":2422883,"output":231693,"cache_read":53139677,"cache_write":0,"reasoning":76816,"cost":10.502985,"requests":650,"tokens":55871069},{"date":"2026-02-18","input":2117181,"output":147885,"cache_read":43305325,"cache_write":43546,"reasoning":109747,"cost":14.974258,"requests":395,"tokens":45723684},{"date":"2026-02-19","input":854079,"output":36249,"cache_read":21463168,"cache_write":0,"reasoning":36283,"cost":6.266141,"requests":159,"tokens":22389779},{"date":"2026-02-21","input":206970,"output":104171,"cache_read":29280348,"cache_write":1277219,"reasoning":0,"cost":0.751379,"requests":466,"tokens":30868708},{"date":"2026-02-22","input":3198191,"output":280963,"cache_read":148090063,"cache_write":3880723,"reasoning":157719,"cost":22.842253,"requests":1415,"tokens":155607659},{"date":"2026-02-24","input":3481898,"output":147812,"cache_read":94219345,"cache_write":506387,"reasoning":168648,"cost":35.871687,"requests":794,"tokens":98524090},{"date":"2026-02-25","input":4045201,"output":157470,"cache_read":77216629,"cache_write":689536,"reasoning":170110,"cost":30.438811,"requests":613,"tokens":82278946},{"date":"2026-02-26","input":19813,"output":38158,"cache_read":9444173,"cache_write":266783,"reasoning":0,"cost":5.854297,"requests":2,"tokens":9768927},{"date":"2026-03-30","input":40,"output":4433,"cache_read":535397,"cache_write":86272,"reasoning":0,"cost":0.744866,"requests":22,"tokens":626142},{"date":"2026-06-14","input":84,"output":22508,"cache_read":4192489,"cache_write":78978,"reasoning":0,"cost":2.069487,"requests":55,"tokens":4294059},{"date":"2026-07-01","input":254759,"output":142617,"cache_read":10365270,"cache_write":269590,"reasoning":0,"cost":6.124992,"requests":178,"tokens":11032236},{"date":"2026-07-04","input":422681,"output":59958,"cache_read":11404960,"cache_write":0,"reasoning":0,"cost":7.869893,"requests":22,"tokens":11887599},{"date":"2026-07-05","input":3028200,"output":542511,"cache_read":64431523,"cache_write":1267176,"reasoning":0,"cost":50.062707,"requests":144,"tokens":69269410},{"date":"2026-07-11","input":493122,"output":939174,"cache_read":381077657,"cache_write":6737331,"reasoning":0,"cost":188.256607,"requests":831,"tokens":389247284},{"date":"2026-08-05","input":260180,"output":3539,"cache_read":1640960,"cache_write":0,"reasoning":2489,"cost":2.30222,"requests":26,"tokens":1907168},{"date":"2026-10-10","input":2102050,"output":328462,"cache_read":86508032,"cache_write":0,"reasoning":150402,"cost":64.145668,"requests":862,"tokens":89088946},{"date":"2026-10-11","input":2331224,"output":190905,"cache_read":83210240,"cache_write":0,"reasoning":56226,"cost":25.858214,"requests":821,"tokens":85788595},{"date":"2026-10-18","input":3184397,"output":296650,"cache_read":93702302,"cache_write":0,"reasoning":182420,"cost":11.253259,"requests":945,"tokens":97365769},{"date":"2026-10-30","input":145151,"output":394982,"cache_read":162197443,"cache_write":740536,"reasoning":2503,"cost":54.829038,"requests":449,"tokens":163480615},{"date":"2026-10-31","input":1788,"output":779111,"cache_read":418848143,"cache_write":4556315,"reasoning":0,"cost":122.605731,"requests":805,"tokens":424185357},{"date":"2026-11-01","input":3142,"output":1244607,"cache_read":563982645,"cache_write":4031589,"reasoning":0,"cost":100.659474,"requests":1396,"tokens":569261983},{"date":"2026-11-02","input":115811,"output":481715,"cache_read":185219121,"cache_write":2048577,"reasoning":2343,"cost":32.822265,"requests":471,"tokens":187867567},{"date":"2026-11-03","input":1188,"output":582908,"cache_read":186452846,"cache_write":2010576,"reasoning":0,"cost":31.220472,"requests":568,"tokens":189047518},{"date":"2026-11-07","input":67372,"output":20418,"cache_read":1876608,"cache_write":0,"reasoning":3516,"cost":1.917294,"requests":31,"tokens":1967914},{"date":"2026-11-11","input":1368980,"output":462486,"cache_read":115580362,"cache_write":1048209,"reasoning":30696,"cost":32.987043,"requests":625,"tokens":118490733},{"date":"2026-11-30","input":0,"output":0,"cache_read":0,"cache_write":0,"reasoning":0,"cost":0.0,"requests":7,"tokens":0},{"date":"2026-12-06","input":6602821,"output":199580,"cache_read":63401270,"cache_write":75130,"reasoning":86216,"cost":21.325941,"requests":355,"tokens":70365017},{"date":"2026-12-07","input":16483535,"output":1219130,"cache_read":233427848,"cache_write":1606307,"reasoning":701080,"cost":58.571861,"requests":978,"tokens":253437900},{"date":"2026-12-08","input":4735150,"output":347717,"cache_read":73219356,"cache_write":232250,"reasoning":264987,"cost":17.060946,"requests":840,"tokens":78799460},{"date":"2026-12-09","input":8156156,"output":1281135,"cache_read":289465318,"cache_write":838879,"reasoning":388290,"cost":99.100364,"requests":1034,"tokens":300129778},{"date":"2026-12-10","input":1250306,"output":1473908,"cache_read":379127115,"cache_write":6477079,"reasoning":105509,"cost":97.272899,"requests":2434,"tokens":388433917},{"date":"2026-12-11","input":15054427,"output":917135,"cache_read":261536347,"cache_write":3942785,"reasoning":442722,"cost":89.217581,"requests":1318,"tokens":281893416},{"date":"2026-12-12","input":2281241,"output":999137,"cache_read":154152949,"cache_write":2830762,"reasoning":174825,"cost":59.396988,"requests":1142,"tokens":160438914},{"date":"2026-12-13","input":5340080,"output":1051997,"cache_read":242791392,"cache_write":2861552,"reasoning":273125,"cost":100.300517,"requests":1823,"tokens":252318146},{"date":"2026-12-14","input":5159859,"output":1426729,"cache_read":298441497,"cache_write":3895222,"reasoning":332325,"cost":99.791269,"requests":2159,"tokens":309255632},{"date":"2026-12-15","input":11494104,"output":2276345,"cache_read":548754484,"cache_write":6100106,"reasoning":485961,"cost":196.084617,"requests":3733,"tokens":569111000},{"date":"2026-12-16","input":608529,"output":30090,"cache_read":3518208,"cache_write":0,"reasoning":69579,"cost":0.0,"requests":316,"tokens":4226406},{"date":"2026-12-17","input":406640,"output":21380,"cache_read":1348864,"cache_write":0,"reasoning":47488,"cost":0.0,"requests":220,"tokens":1824372},{"date":"2026-12-18","input":390685,"output":31794,"cache_read":2436096,"cache_write":0,"reasoning":71706,"cost":0.0,"requests":248,"tokens":2930281},{"date":"2026-12-19","input":2333969,"output":904188,"cache_read":202236514,"cache_write":3077380,"reasoning":183741,"cost":97.812622,"requests":1814,"tokens":208735792},{"date":"2026-12-20","input":29224140,"output":3561162,"cache_read":1276604055,"cache_write":4898458,"reasoning":3181678,"cost":208.392536,"requests":7311,"tokens":1317469493},{"date":"2026-12-21","input":42135711,"output":4879160,"cache_read":2693184875,"cache_write":890471,"reasoning":5352570,"cost":74.153206,"requests":8558,"tokens":2746442787},{"date":"2026-12-22","input":1595764,"output":520235,"cache_read":60596160,"cache_write":1145010,"reasoning":1183,"cost":29.666952,"requests":604,"tokens":63858352},{"date":"2026-12-23","input":4751970,"output":883514,"cache_read":230417781,"cache_write":1536478,"reasoning":385438,"cost":34.965343,"requests":540,"tokens":237975181},{"date":"2026-12-24","input":2197547,"output":145688,"cache_read":54454144,"cache_write":0,"reasoning":99858,"cost":0.548371,"requests":577,"tokens":56897237}],"sources":[{"source":"claude-code","status":"missing","detail":"no logs at ~/.claude/projects"},{"source":"codex","status":"missing","detail":"no logs under ~/.codex/sessions"},{"source":"opencode","status":"missing","detail":"no logs under ~/.local/share/opencode"},{"source":"tokscale-graph","status":"ok","detail":"20 day rows over 16 days (2026-12-08 \u2192 2026-12-24) from sandbox-graph.json"},{"source":"Sandbox coverage","status":"info","detail":"306,940,078 tokens \u00b7 92 sessions \u00b7 16 active days \u00b7 2026-12-08 \u2192 2026-12-24"},{"source":"tokscale-graph","status":"ok","detail":"207 day rows over 58 days (2025-08-08 \u2192 2026-12-23) from mac-graph.json"},{"source":"Mac coverage","status":"info","detail":"8,776,051,723 tokens \u00b7 2244 sessions \u00b7 58 active days \u00b7 2025-08-08 \u2192 2026-12-23"},{"source":"tokscale-graph","status":"ok","detail":"11 day rows over 7 days (2026-03-30 \u2192 2026-11-03) from pc-graph.json"},{"source":"Windows PC coverage","status":"info","detail":"1,537,842,454 tokens \u00b7 87 sessions \u00b7 7 active days \u00b7 2026-03-30 \u2192 2026-11-03"},{"source":"mac-export-check","status":"info","detail":"dated 8,776,051,723 vs all-time 8,776,051,723 tokens (+0.0%)"},{"source":"mac-export-source","status":"info","detail":"dated export (all-time kept only for the cross-check)"}]};
+const DATA = /*__DATA__*/ {"generated_at":"2026-12-24T13:48:32+00:00","range":{"start":"2025-08-08","end":"2026-12-24","days":68},"totals":{"input":201407563,"output":32418272,"cache_read":10306224619,"cache_write":84788442,"reasoning":13935554,"cost":2297.373592,"requests":50610,"tokens":10638774450},"undated":{"tokens":0,"share":0.0},"by_provider":[{"input":1753187,"output":14534661,"cache_read":3971580678,"cache_write":68220924,"reasoning":1463,"cost":1343.010223,"requests":15710,"tokens":4056090913,"provider":"anthropic"},{"input":42497301,"output":4681275,"cache_read":2622908933,"cache_write":171190,"reasoning":5379376,"cost":44.349251,"requests":8263,"tokens":2675638075,"provider":"opencode go"},{"input":43385698,"output":3188206,"cache_read":1123773971,"cache_write":0,"reasoning":1513588,"cost":449.20945,"requests":9663,"tokens":1171861463,"provider":"openai"},{"input":26452806,"output":2705941,"cache_read":1047465911,"cache_write":4501740,"reasoning":2836281,"cost":17.113489,"requests":6620,"tokens":1083962679,"provider":"opencode"},{"input":53040729,"output":3570273,"cache_read":823964877,"cache_write":0,"reasoning":2094228,"cost":308.418056,"requests":4308,"tokens":882670107,"provider":"google"},{"input":25146117,"output":1328203,"cache_read":416513180,"cache_write":174246,"reasoning":2110074,"cost":12.183749,"requests":5179,"tokens":445271820,"provider":"nous"},{"input":8362323,"output":2262262,"cache_read":285720695,"cache_write":11720342,"reasoning":0,"cost":118.246556,"requests":710,"tokens":308065622,"provider":"cursor"},{"input":180869,"output":44357,"cache_read":7640176,"cache_write":0,"reasoning":0,"cost":2.434833,"requests":4,"tokens":7865402,"provider":"zai"},{"input":230040,"output":83684,"cache_read":6197696,"cache_write":0,"reasoning":0,"cost":2.301667,"requests":88,"tokens":6511420,"provider":"zhipu"},{"input":164391,"output":14599,"cache_read":273430,"cache_write":0,"reasoning":0,"cost":0.077773,"requests":23,"tokens":452420,"provider":"stencil"},{"input":43013,"output":2324,"cache_read":185042,"cache_write":0,"reasoning":0,"cost":0.008134,"requests":21,"tokens":230379,"provider":"rig"},{"input":146657,"output":2025,"cache_read":30,"cache_write":0,"reasoning":0,"cost":0.019988,"requests":10,"tokens":148712,"provider":"ollama"},{"input":4100,"output":456,"cache_read":0,"cache_write":0,"reasoning":0,"cost":0.000424,"requests":2,"tokens":4556,"provider":"ollama-launch"},{"input":332,"output":6,"cache_read":0,"cache_write":0,"reasoning":544,"cost":0.0,"requests":2,"tokens":882,"provider":"lmstudio"},{"input":0,"output":0,"cache_read":0,"cache_write":0,"reasoning":0,"cost":0.0,"requests":7,"tokens":0,"provider":"xai"}],"by_agent":[{"input":340754,"output":12770928,"cache_read":3760682868,"cache_write":60557587,"reasoning":0,"cost":1213.526567,"requests":15165,"tokens":3834352137,"agent":"Claude Code"},{"input":68954207,"output":7388778,"cache_read":3670374844,"cache_write":4672930,"reasoning":8215657,"cost":61.463495,"requests":14886,"tokens":3759606416,"agent":"OpenCode"},{"input":40504371,"output":2975554,"cache_read":1096202673,"cache_write":0,"reasoning":1513588,"cost":438.165478,"requests":9637,"tokens":1141196186,"agent":"Codex CLI"},{"input":39680130,"output":3013942,"cache_read":712758124,"cache_write":0,"reasoning":1930465,"cost":267.316875,"requests":3783,"tokens":757382661,"agent":"Antigravity CLI"},{"input":25146161,"output":1334865,"cache_read":417339195,"cache_write":248159,"reasoning":2111537,"cost":12.532471,"requests":5179,"tokens":446179917,"agent":"Hermes"},{"input":12045318,"output":3088265,"cache_read":392638710,"cache_write":16342929,"reasoning":0,"cost":190.839802,"requests":879,"tokens":424115222,"agent":"Cursor"},{"input":208338,"output":1202420,"cache_read":137875124,"cache_write":2966837,"reasoning":0,"cost":66.117098,"requests":461,"tokens":142252719,"agent":"Oh My Pi"},{"input":14297912,"output":559830,"cache_read":112155385,"cache_write":0,"reasoning":163763,"cost":45.110139,"requests":530,"tokens":127176890,"agent":"Antigravity ext"},{"input":230040,"output":83684,"cache_read":6197696,"cache_write":0,"reasoning":0,"cost":2.301667,"requests":88,"tokens":6511420,"agent":"ZCode"},{"input":332,"output":6,"cache_read":0,"cache_write":0,"reasoning":544,"cost":0.0,"requests":2,"tokens":882,"agent":"LM Studio"}],"by_machine":[{"input":187745598,"output":28066976,"cache_read":8476415671,"cache_write":71235599,"reasoning":12587879,"cost":1941.927139,"requests":42337,"tokens":8776051723,"machine":"mac"},{"input":192099,"output":3506670,"cache_read":1520588276,"cache_write":13552843,"reasoning":2566,"cost":343.979684,"requests":3748,"tokens":1537842454,"machine":"pc"},{"input":13469866,"output":844626,"cache_read":309220672,"cache_write":0,"reasoning":1345109,"cost":11.466769,"requests":4525,"tokens":324880273,"machine":"this box"}],"by_model":[{"input":41716029,"output":4591250,"cache_read":2604083325,"cache_write":0,"reasoning":5346122,"cost":40.064155,"requests":8026,"tokens":2655736726,"provider":"opencode go","model":"deepseek-v4.1-flash","agent":"OpenCode"},{"input":16702,"output":6350934,"cache_read":1810720522,"cache_write":26471825,"reasoning":0,"cost":688.950918,"requests":7473,"tokens":1843559983,"provider":"anthropic","model":"claude-opus-5-5","agent":"Claude Code"},{"input":12439,"output":5256814,"cache_read":1506427811,"cache_write":23109701,"reasoning":0,"cost":293.02572,"requests":5596,"tokens":1534806765,"provider":"anthropic","model":"claude-sonnet-5-5","agent":"Claude Code"},{"input":21100692,"output":2095988,"cache_read":846401150,"cache_write":0,"reasoning":2658074,"cost":17.113489,"requests":4249,"tokens":872255904,"provider":"opencode","model":"deepseek-v4.1-flash","agent":"OpenCode"},{"input":23083494,"output":2418658,"cache_read":535517344,"cache_write":0,"reasoning":1399232,"cost":206.846434,"requests":2988,"tokens":562418728,"provider":"google","model":"gemini-4-neon","agent":"Antigravity CLI"},{"input":15728521,"output":1299942,"cache_read":438430727,"cache_write":0,"reasoning":461707,"cost":107.419722,"requests":3676,"tokens":455920897,"provider":"openai","model":"gpt-6.1-sol","agent":"Codex CLI"},{"input":16261299,"output":839023,"cache_read":354829184,"cache_write":0,"reasoning":822467,"cost":113.81324,"requests":3028,"tokens":372751973,"provider":"openai","model":"gpt-5.3-codex","agent":"Codex CLI"},{"input":8225848,"output":2225944,"cache_read":280370178,"cache_write":11586860,"reasoning":0,"cost":117.550105,"requests":702,"tokens":302408830,"provider":"cursor","model":"default","agent":"Cursor"},{"input":53389,"output":376032,"cache_read":300125781,"cache_write":1244736,"reasoning":0,"cost":68.871198,"requests":499,"tokens":301799938,"provider":"anthropic","model":"claude-sonnet-5","agent":"Claude Code"},{"input":7069530,"output":452895,"cache_read":235047040,"cache_write":0,"reasoning":488093,"cost":2.172285,"requests":994,"tokens":243057558,"provider":"nous","model":"deepseek-v4.1-flash","agent":"Hermes"},{"input":3493416,"output":327529,"cache_read":165280038,"cache_write":0,"reasoning":23831,"cost":108.113743,"requests":1402,"tokens":169124814,"provider":"openai","model":"gpt-6.3-astra","agent":"Codex CLI"},{"input":14097840,"output":511661,"cache_read":149511170,"cache_write":0,"reasoning":271952,"cost":38.237195,"requests":551,"tokens":164392623,"provider":"google","model":"gemini-4-hydrogen","agent":"Antigravity CLI"},{"input":16372289,"output":636465,"cache_read":131402240,"cache_write":0,"reasoning":1419742,"cost":0.0,"requests":2848,"tokens":149830736,"provider":"nous","model":"upstage/solar-mini-4-5:free","agent":"Hermes"},{"input":934,"output":1185497,"cache_read":137416652,"cache_write":2966837,"reasoning":0,"cost":66.031191,"requests":417,"tokens":141569920,"provider":"anthropic","model":"claude-opus-5-6","agent":"Oh My Pi"},{"input":1428646,"output":350557,"cache_read":123408141,"cache_write":4501740,"reasoning":6480,"cost":0.0,"requests":1341,"tokens":129695564,"provider":"opencode","model":"minimax-m2.5-free","agent":"OpenCode"},{"input":2759679,"output":409076,"cache_read":105950208,"cache_write":0,"reasoning":177345,"cost":84.366129,"requests":1030,"tokens":109296308,"provider":"openai","model":"gpt-5.6-sol","agent":"Codex CLI"},{"input":10195587,"output":426950,"cache_read":82123076,"cache_write":0,"reasoning":42127,"cost":24.970689,"requests":333,"tokens":92787740,"provider":"google","model":"gemini-4-hydrogen","agent":"Antigravity ext"},{"input":98298,"output":396299,"cache_read":66205407,"cache_write":1853685,"reasoning":0,"cost":60.015247,"requests":325,"tokens":68553689,"provider":"anthropic","model":"claude-opus-4-8","agent":"Claude Code"},{"input":1944343,"output":182766,"cache_read":65668224,"cache_write":0,"reasoning":123064,"cost":0.0,"requests":749,"tokens":67918397,"provider":"opencode","model":"glm-5.3-flash-free","agent":"OpenCode"},{"input":1639917,"output":143394,"cache_read":45129984,"cache_write":0,"reasoning":150021,"cost":9.958459,"requests":1135,"tokens":47063316,"provider":"nous","model":"glm-5.3","agent":"Hermes"},{"input":24457,"output":5738,"cache_read":38877845,"cache_write":1841655,"reasoning":0,"cost":37.361045,"requests":499,"tokens":40749695,"provider":"anthropic","model":"claude-opus-4-6","agent":"Claude Code"},{"input":3570297,"output":109301,"cache_read":26953906,"cache_write":0,"reasoning":104659,"cost":17.963377,"requests":134,"tokens":30738163,"provider":"google","model":"gemini-4-neon","agent":"Antigravity ext"},{"input":435515,"output":197950,"cache_read":27678256,"cache_write":1036843,"reasoning":0,"cost":15.105086,"requests":61,"tokens":29348564,"provider":"anthropic","model":"claude-4-sonnet","agent":"Cursor"},{"input":1533672,"output":77879,"cache_read":26736081,"cache_write":0,"reasoning":254262,"cost":18.124724,"requests":231,"tokens":28601894,"provider":"google","model":"gemini-4-carbon","agent":"Antigravity CLI"},{"input":1955982,"output":101754,"cache_read":22580352,"cache_write":0,"reasoning":0,"cost":8.799086,"requests":14,"tokens":24638088,"provider":"openai","model":"gpt-5.2-codex","agent":"Cursor"},{"input":346,"output":162463,"cache_read":17181917,"cache_write":1862358,"reasoning":0,"cost":24.294001,"requests":26,"tokens":19207084,"provider":"anthropic","model":"claude-opus-4-8-thinking-high","agent":"Cursor"},{"input":39151,"output":36135,"cache_read":15974501,"cache_write":1433835,"reasoning":0,"cost":4.360738,"requests":494,"tokens":17483622,"provider":"anthropic","model":"claude-haiku-4-5","agent":"Claude Code"},{"input":432645,"output":24267,"cache_read":12679680,"cache_write":0,"reasoning":4532,"cost":18.44608,"requests":142,"tokens":13141124,"provider":"openai","model":"gpt-6-astra","agent":"Codex CLI"},{"input":238,"output":142256,"cache_read":9640502,"cache_write":1380789,"reasoning":0,"cost":1.328037,"requests":119,"tokens":11163785,"provider":"anthropic","model":"claude-haiku-5-5","agent":"Claude Code"},{"input":19813,"output":38158,"cache_read":9444173,"cache_write":266783,"reasoning":0,"cost":5.854297,"requests":2,"tokens":9768927,"provider":"anthropic","model":"claude-4-6-opus-high-thinking","agent":"Cursor"},{"input":92,"output":69971,"cache_read":9023500,"cache_write":447317,"reasoning":0,"cost":5.43433,"requests":8,"tokens":9540880,"provider":"anthropic","model":"claude-sonnet-5-thinking-high","agent":"Cursor"},{"input":440786,"output":48831,"cache_read":8906752,"cache_write":0,"reasoning":15104,"cost":3.225147,"requests":129,"tokens":9411473,"provider":"openai","model":"gpt-5.2-codex","agent":"Codex CLI"},{"input":18098,"output":72709,"cache_read":7309249,"cache_write":974455,"reasoning":0,"cost":6.982679,"requests":18,"tokens":8374511,"provider":"anthropic","model":"claude-4-sonnet-thinking","agent":"Cursor"},{"input":180869,"output":44357,"cache_read":7640176,"cache_write":0,"reasoning":0,"cost":2.434833,"requests":4,"tokens":7865402,"provider":"zai","model":"glm-5.2-high","agent":"Cursor"},{"input":1132269,"output":22308,"cache_read":6207444,"cache_write":0,"reasoning":40945,"cost":0.0,"requests":123,"tokens":7402966,"provider":"opencode","model":"deepseek-v4.1-flash-free","agent":"OpenCode"},{"input":503,"output":44875,"cache_read":7027230,"cache_write":171190,"reasoning":0,"cost":1.050716,"requests":73,"tokens":7243798,"provider":"opencode go","model":"qwen4-max","agent":"OpenCode"},{"input":973851,"output":8633,"cache_read":5979776,"cache_write":0,"reasoning":7304,"cost":0.45473,"requests":138,"tokens":6969564,"provider":"openai","model":"codex-auto-review","agent":"Codex CLI"},{"input":230040,"output":83684,"cache_read":6197696,"cache_write":0,"reasoning":0,"cost":2.301667,"requests":88,"tokens":6511420,"provider":"zhipu","model":"glm-5.2","agent":"ZCode"},{"input":375,"output":27029,"cache_read":5978625,"cache_write":270029,"reasoning":0,"cost":3.686712,"requests":105,"tokens":6276058,"provider":"anthropic","model":"claude-sonnet-4-6","agent":"Claude Code"},{"input":95651,"output":132188,"cache_read":3367636,"cache_write":2610605,"reasoning":0,"cost":49.079561,"requests":28,"tokens":6206080,"provider":"anthropic","model":"claude-fable-5","agent":"Claude Code"},{"input":1072002,"output":111817,"cache_read":4990976,"cache_write":0,"reasoning":0,"cost":2.264543,"requests":21,"tokens":6174795,"provider":"openai","model":"gpt-5","agent":"Cursor"},{"input":712734,"output":49610,"cache_read":5146304,"cache_write":0,"reasoning":0,"cost":0.0,"requests":123,"tokens":5908648,"provider":"opencode","model":"glm-5-free","agent":"OpenCode"},{"input":292175,"output":12600,"cache_read":4511338,"cache_write":0,"reasoning":23136,"cost":0.362842,"requests":56,"tokens":4839249,"provider":"opencode go","model":"deepseek-v4-pro","agent":"OpenCode"},{"input":374733,"output":14004,"cache_read":3621760,"cache_write":0,"reasoning":3425,"cost":1.648108,"requests":56,"tokens":4013922,"provider":"opencode go","model":"kimi-k3.1-pro","agent":"OpenCode"},{"input":113861,"output":18546,"cache_read":3665280,"cache_write":0,"reasoning":6693,"cost":1.22343,"requests":52,"tokens":3804380,"provider":"opencode go","model":"glm-5.4","agent":"OpenCode"},{"input":50,"output":47070,"cache_read":3252874,"cache_write":303879,"reasoning":0,"cost":6.521657,"requests":25,"tokens":3603873,"provider":"anthropic","model":"claude-fable-5-2","agent":"Claude Code"},{"input":93258,"output":27756,"cache_read":2902529,"cache_write":133482,"reasoning":0,"cost":0.696451,"requests":2,"tokens":3157025,"provider":"cursor","model":"agent_review","agent":"Cursor"},{"input":134704,"output":9571,"cache_read":2776443,"cache_write":0,"reasoning":1156,"cost":0.654322,"requests":48,"tokens":2921874,"provider":"openai","model":"gpt-6.2-sol","agent":"Codex CLI"},{"input":2087,"output":10984,"cache_read":2798075,"cache_write":99116,"reasoning":6437,"cost":0.049289,"requests":0,"tokens":2916699,"provider":"nous","model":"claude-haiku-5-5","agent":"Hermes"},{"input":43217,"output":8562,"cache_read":2447988,"cache_write":0,"reasoning":0,"cost":0.0,"requests":6,"tokens":2499767,"provider":"cursor","model":"sonic","agent":"Cursor"},{"input":303277,"output":16462,"cache_read":1881270,"cache_write":0,"reasoning":14377,"cost":0.827303,"requests":55,"tokens":2215386,"provider":"google","model":"gemini-4-hydrogen-tiered-high","agent":"Antigravity ext"},{"input":937313,"output":3499,"cache_read":948632,"cache_write":0,"reasoning":0,"cost":4.008958,"requests":5,"tokens":1889444,"provider":"anthropic","model":"claude-opus-5-5","agent":"Antigravity CLI"},{"input":228751,"output":7117,"cache_read":1197133,"cache_write":0,"reasoning":2600,"cost":1.348771,"requests":8,"tokens":1435601,"provider":"google","model":"gemini-4-carbon","agent":"Antigravity ext"},{"input":57366,"output":10222,"cache_read":1166336,"cache_write":0,"reasoning":39166,"cost":0.003716,"requests":60,"tokens":1273090,"provider":"nous","model":"upstage/solar-mini-4-5","agent":"Hermes"},{"input":120136,"output":5759,"cache_read":1127208,"cache_write":0,"reasoning":142,"cost":1.648011,"requests":23,"tokens":1253245,"provider":"openai","model":"gpt-6.2-astra","agent":"Codex CLI"},{"input":278,"output":26824,"cache_read":1069416,"cache_write":34831,"reasoning":0,"cost":1.424392,"requests":8,"tokens":1131349,"provider":"anthropic","model":"claude-4-5-opus-high-thinking","agent":"Cursor"},{"input":75,"output":7796,"cache_read":969505,"cache_write":75130,"reasoning":6615,"cost":0.0,"requests":56,"tokens":1059121,"provider":"nous","model":"nous/welcome","agent":"Hermes"},{"input":44,"output":6662,"cache_read":826015,"cache_write":73913,"reasoning":1463,"cost":0.348722,"requests":0,"tokens":908097,"provider":"anthropic","model":"claude-sonnet-5-5","agent":"Hermes"},{"input":65783,"output":4315,"cache_read":620312,"cache_write":0,"reasoning":7337,"cost":0.0,"requests":30,"tokens":697747,"provider":"opencode","model":"muse-ember-1.1-free","agent":"OpenCode"},{"input":164391,"output":14599,"cache_read":273430,"cache_write":0,"reasoning":0,"cost":0.077773,"requests":23,"tokens":452420,"provider":"stencil","model":"meta/muse-glimmer-1.5","agent":"Oh My Pi"},{"input":12677,"output":2004,"cache_read":242627,"cache_write":0,"reasoning":0,"cost":0.004696,"requests":12,"tokens":257308,"provider":"openai","model":"gpt-6-luna","agent":"Codex CLI"},{"input":4,"output":433,"cache_read":111364,"cache_write":36848,"reasoning":0,"cost":0.325733,"requests":2,"tokens":148649,"provider":"anthropic","model":"claude-opus-5-6","agent":"Claude Code"},{"input":10939,"output":1719,"cache_read":119338,"cache_write":0,"reasoning":0,"cost":0.0,"requests":12,"tokens":131996,"provider":"rig","model":"flint-1.1","agent":"Oh My Pi"},{"input":130281,"output":34,"cache_read":0,"cache_write":0,"reasoning":0,"cost":0.018253,"requests":1,"tokens":130315,"provider":"ollama","model":"gemma4:31b-cloud","agent":"Codex CLI"},{"input":27811,"output":2245,"cache_read":44897,"cache_write":0,"reasoning":5019,"cost":0.099564,"requests":8,"tokens":79972,"provider":"google","model":"gemini-4-hydrogen-tiered-high","agent":"Antigravity CLI"},{"input":4853,"output":66447,"cache_read":0,"cache_write":0,"reasoning":0,"cost":0.0,"requests":86,"tokens":71300,"provider":"nous","model":"stealth/tinsel-alpha","agent":"Hermes"},{"input":10720,"output":365,"cache_read":43099,"cache_write":0,"reasoning":0,"cost":0.0,"requests":5,"tokens":54184,"provider":"rig","model":"gemma4:12b","agent":"Oh My Pi"},{"input":37749,"output":317,"cache_read":14336,"cache_write":0,"reasoning":0,"cost":0.0,"requests":3,"tokens":52402,"provider":"opencode","model":"mimo-v2.6-flash-free","agent":"OpenCode"},{"input":11253,"output":189,"cache_read":22600,"cache_write":0,"reasoning":0,"cost":0.0,"requests":3,"tokens":34042,"provider":"rig","model":"qwen3.5:9b","agent":"Oh My Pi"},{"input":30590,"output":80,"cache_read":0,"cache_write":0,"reasoning":381,"cost":0.0,"requests":2,"tokens":31051,"provider":"opencode","model":"nemotron-3.5-super-vl-free","agent":"OpenCode"},{"input":12276,"output":429,"cache_read":30,"cache_write":0,"reasoning":0,"cost":0.000979,"requests":6,"tokens":12735,"provider":"ollama","model":"devstral-small-2","agent":"Codex CLI"},{"input":10101,"output":51,"cache_read":5,"cache_write":0,"reasoning":0,"cost":0.008134,"requests":1,"tokens":10157,"provider":"rig","model":"qwen2.5-coder:7b","agent":"Oh My Pi"},{"input":4100,"output":1562,"cache_read":0,"cache_write":0,"reasoning":0,"cost":0.000756,"requests":3,"tokens":5662,"provider":"ollama","model":"gpt-oss:20b","agent":"OpenCode"},{"input":4100,"output":456,"cache_read":0,"cache_write":0,"reasoning":0,"cost":0.000424,"requests":2,"tokens":4556,"provider":"ollama-launch","model":"gpt-oss:20b","agent":"Codex CLI"},{"input":332,"output":6,"cache_read":0,"cache_write":0,"reasoning":544,"cost":0.0,"requests":2,"tokens":882,"provider":"lmstudio","model":"muse-glimmer-1.5-30b-mlx","agent":"LM Studio"},{"input":0,"output":0,"cache_read":0,"cache_write":0,"reasoning":0,"cost":0.0,"requests":7,"tokens":0,"provider":"xai","model":"cursor-grok-4.5-low-fast","agent":"Cursor"}],"daily_by_provider":{"2026-12-08":{"nous":{"tokens":29796122,"cost":1.366675,"requests":570,"input":3478925,"output":112922,"cache_read":25912187,"cache_write":99116,"reasoning":192972},"google":{"tokens":46214075,"cost":14.884011,"requests":247,"input":1256125,"output":223855,"cache_read":44663543,"cache_write":0,"reasoning":70552},"anthropic":{"tokens":2789263,"cost":0.810259,"requests":23,"input":100,"output":10940,"cache_read":2643626,"cache_write":133134,"reasoning":1463}},"2026-12-09":{"nous":{"tokens":4425952,"cost":1.148291,"requests":106,"input":472170,"output":18006,"cache_read":3919744,"cache_write":0,"reasoning":16032},"google":{"tokens":156479327,"cost":51.054232,"requests":663,"input":6746121,"output":811321,"cache_read":148549627,"cache_write":0,"reasoning":372258},"anthropic":{"tokens":139224499,"cost":46.897841,"requests":265,"input":937865,"output":451808,"cache_read":136995947,"cache_write":838879,"reasoning":0}},"2026-12-10":{"nous":{"tokens":31892938,"cost":5.035963,"requests":975,"input":1246954,"output":101563,"cache_read":30438912,"cache_write":0,"reasoning":105509},"anthropic":{"tokens":356540979,"cost":92.236936,"requests":1459,"input":3352,"output":1372345,"cache_read":348688203,"cache_write":6477079,"reasoning":0}},"2026-12-11":{"nous":{"tokens":3302386,"cost":0.003716,"requests":244,"input":417708,"output":25941,"cache_read":2785280,"cache_write":0,"reasoning":73457},"anthropic":{"tokens":127116118,"cost":42.681078,"requests":489,"input":1074,"output":441741,"cache_read":122730518,"cache_write":3942785,"reasoning":0},"google":{"tokens":150777165,"cost":46.532788,"requests":555,"input":14569862,"output":445138,"cache_read":135400237,"cache_write":0,"reasoning":361928},"opencode":{"tokens":697747,"cost":0.0,"requests":30,"input":65783,"output":4315,"cache_read":620312,"cache_write":0,"reasoning":7337}},"2026-12-12":{"nous":{"tokens":2926124,"cost":0.0,"requests":212,"input":451282,"output":18266,"cache_read":2391296,"cache_write":0,"reasoning":65280},"anthropic":{"tokens":117349711,"cost":41.399148,"requests":606,"input":1440,"output":623510,"cache_read":113893999,"cache_write":2830762,"reasoning":0},"opencode":{"tokens":81674,"cost":0.0,"requests":5,"input":50739,"output":519,"cache_read":29952,"cache_write":0,"reasoning":464},"google":{"tokens":40081405,"cost":17.99784,"requests":319,"input":1777780,"output":356842,"cache_read":37837702,"cache_write":0,"reasoning":109081}},"2026-12-13":{"nous":{"tokens":5222095,"cost":0.0,"requests":235,"input":603267,"output":25630,"cache_read":4502784,"cache_write":0,"reasoning":90414},"openai":{"tokens":84869340,"cost":33.578921,"requests":630,"input":2471503,"output":200466,"cache_read":82159872,"cache_write":0,"reasoning":37499},"anthropic":{"tokens":116500598,"cost":47.180891,"requests":690,"input":5018,"output":550914,"cache_read":113083114,"cache_write":2861552,"reasoning":0},"google":{"tokens":45726113,"cost":19.540704,"requests":268,"input":2260292,"output":274987,"cache_read":43045622,"cache_write":0,"reasoning":145212}},"2026-12-14":{"nous":{"tokens":2443787,"cost":0.0,"requests":215,"input":382255,"output":19797,"cache_read":1990912,"cache_write":0,"reasoning":50823},"openai":{"tokens":95012306,"cost":19.588704,"requests":798,"input":2720249,"output":328925,"cache_read":91814969,"cache_write":0,"reasoning":148163},"anthropic":{"tokens":171059337,"cost":62.673748,"requests":945,"input":2102,"output":836914,"cache_read":166325099,"cache_write":3895222,"reasoning":0},"google":{"tokens":40740202,"cost":17.528817,"requests":201,"input":2055253,"output":241093,"cache_read":38310517,"cache_write":0,"reasoning":133339}},"2026-12-15":{"nous":{"tokens":1616748,"cost":0.0,"requests":174,"input":330390,"output":21690,"cache_read":1221120,"cache_write":0,"reasoning":43548},"anthropic":{"tokens":269979150,"cost":111.345242,"requests":1780,"input":3886,"output":1465982,"cache_read":262580366,"cache_write":5928916,"reasoning":0},"opencode go":{"tokens":19901349,"cost":4.285096,"requests":237,"input":781272,"output":90025,"cache_read":18825608,"cache_write":171190,"reasoning":33254},"openai":{"tokens":164833063,"cost":43.017314,"requests":1022,"input":5878892,"output":438612,"cache_read":158373404,"cache_write":0,"reasoning":142155},"google":{"tokens":112735549,"cost":37.436966,"requests":517,"input":4456349,"output":260015,"cache_read":107752194,"cache_write":0,"reasoning":266991},"opencode":{"tokens":45141,"cost":0.0,"requests":3,"input":43315,"output":21,"cache_read":1792,"cache_write":0,"reasoning":13}},"2026-12-16":{"nous":{"tokens":4226406,"cost":0.0,"requests":316,"input":608529,"output":30090,"cache_read":3518208,"cache_write":0,"reasoning":69579}},"2026-12-17":{"nous":{"tokens":1824372,"cost":0.0,"requests":220,"input":406640,"output":21380,"cache_read":1348864,"cache_write":0,"reasoning":47488}},"2026-12-18":{"nous":{"tokens":2930281,"cost":0.0,"requests":248,"input":390685,"output":31794,"cache_read":2436096,"cache_write":0,"reasoning":71706}},"2026-12-19":{"nous":{"tokens":4993387,"cost":0.0,"requests":279,"input":569507,"output":38800,"cache_read":4248832,"cache_write":0,"reasoning":136248},"google":{"tokens":6005923,"cost":2.828138,"requests":71,"input":416775,"output":19169,"cache_read":5539354,"cache_write":0,"reasoning":30625},"anthropic":{"tokens":146488962,"cost":61.534612,"requests":1023,"input":2282,"output":741124,"cache_read":142668176,"cache_write":3077380,"reasoning":0},"openai":{"tokens":51247520,"cost":33.449871,"requests":441,"input":1345405,"output":105095,"cache_read":49780152,"cache_write":0,"reasoning":16868}},"2026-12-20":{"nous":{"tokens":13179985,"cost":2.456819,"requests":221,"input":272570,"output":23870,"cache_read":12824064,"cache_write":0,"reasoning":59481},"anthropic":{"tokens":195565283,"cost":89.397389,"requests":1225,"input":2618,"output":999886,"cache_read":189664321,"cache_write":4898458,"reasoning":0},"openai":{"tokens":78803671,"cost":48.86614,"requests":700,"input":1965698,"output":150334,"cache_read":76665699,"cache_write":0,"reasoning":21940},"google":{"tokens":150304164,"cost":50.5587,"requests":794,"input":4775676,"output":268913,"cache_read":144858785,"cache_write":0,"reasoning":400790},"opencode":{"tokens":879615508,"cost":17.113489,"requests":4369,"input":22207246,"output":2118153,"cache_read":852591186,"cache_write":0,"reasoning":2698923},"lmstudio":{"tokens":882,"cost":0.0,"requests":2,"input":332,"output":6,"cache_read":0,"cache_write":0,"reasoning":544}},"2026-12-21":{"nous":{"tokens":143802,"cost":0.0,"requests":11,"input":32521,"output":1063,"cache_read":104448,"cache_write":0,"reasoning":5770},"anthropic":{"tokens":74780524,"cost":25.178361,"requests":381,"input":1068,"output":247263,"cache_read":73641722,"cache_write":890471,"reasoning":0},"stencil":{"tokens":452420,"cost":0.077773,"requests":23,"input":164391,"output":14599,"cache_read":273430,"cache_write":0,"reasoning":0},"opencode go":{"tokens":2655736726,"cost":40.064155,"requests":8026,"input":41716029,"output":4591250,"cache_read":2604083325,"cache_write":0,"reasoning":5346122},"openai":{"tokens":15329315,"cost":8.832916,"requests":117,"input":221702,"output":24985,"cache_read":15081950,"cache_write":0,"reasoning":678}},"2026-12-23":{"nous":{"tokens":168439424,"cost":1.504024,"requests":338,"input":4708577,"output":269825,"cache_read":163075584,"cache_write":0,"reasoning":385438},"rig":{"tokens":230379,"cost":0.008134,"requests":21,"input":43013,"output":2324,"cache_read":185042,"cache_write":0,"reasoning":0},"anthropic":{"tokens":69305378,"cost":33.453185,"requests":181,"input":380,"output":611365,"cache_read":67157155,"cache_write":1536478,"reasoning":0}},"2026-12-24":{"nous":{"tokens":74837432,"cost":0.668261,"requests":673,"input":2415423,"output":183956,"cache_read":72125568,"cache_write":0,"reasoning":112485}},"2025-08-08":{"cursor":{"tokens":2782984,"cost":0.870458,"requests":29,"input":175759,"output":34830,"cache_read":2481907,"cache_write":90488,"reasoning":0}},"2025-08-09":{"cursor":{"tokens":19590035,"cost":7.128111,"requests":84,"input":1053101,"output":361280,"cache_read":16710416,"cache_write":1465238,"reasoning":0}},"2025-08-10":{"cursor":{"tokens":45655416,"cost":14.135515,"requests":79,"input":479064,"output":316942,"cache_read":42687261,"cache_write":2172149,"reasoning":0},"anthropic":{"tokens":11935813,"cost":5.748847,"requests":16,"input":9551,"output":57711,"cache_read":11493489,"cache_write":375062,"reasoning":0}},"2025-08-14":{"cursor":{"tokens":1237128,"cost":0.363492,"requests":1,"input":0,"output":3555,"cache_read":1179068,"cache_write":54505,"reasoning":0}},"2025-08-15":{"cursor":{"tokens":973657,"cost":0.257918,"requests":2,"input":0,"output":1914,"cache_read":961975,"cache_write":9768,"reasoning":0}},"2025-08-17":{"cursor":{"tokens":11447899,"cost":3.767688,"requests":22,"input":176996,"output":72697,"cache_read":10323496,"cache_write":874710,"reasoning":0}},"2025-08-19":{"cursor":{"tokens":27490941,"cost":7.895286,"requests":22,"input":208094,"output":162748,"cache_read":26514523,"cache_write":605576,"reasoning":0}},"2025-08-20":{"cursor":{"tokens":7495897,"cost":2.505865,"requests":9,"input":140159,"output":17994,"cache_read":7170057,"cache_write":167687,"reasoning":0}},"2025-08-21":{"cursor":{"tokens":26602700,"cost":7.051095,"requests":50,"input":317154,"output":116221,"cache_read":25299240,"cache_write":870085,"reasoning":0}},"2025-08-22":{"openai":{"tokens":4028943,"cost":1.458504,"requests":14,"input":308946,"output":61501,"cache_read":3658496,"cache_write":0,"reasoning":0},"cursor":{"tokens":10472708,"cost":3.376867,"requests":54,"input":217540,"output":87001,"cache_read":9545900,"cache_write":622267,"reasoning":0}},"2025-08-23":{"openai":{"tokens":762597,"cost":0.402644,"requests":4,"input":40254,"output":26535,"cache_read":695808,"cache_write":0,"reasoning":0},"cursor":{"tokens":20841140,"cost":6.046454,"requests":54,"input":463906,"output":94801,"cache_read":19553539,"cache_write":728894,"reasoning":0}},"2025-08-24":{"cursor":{"tokens":10598429,"cost":3.122519,"requests":35,"input":731095,"output":57731,"cache_read":9360841,"cache_write":448762,"reasoning":0},"openai":{"tokens":1383255,"cost":0.403395,"requests":3,"input":722802,"output":23781,"cache_read":636672,"cache_write":0,"reasoning":0}},"2025-08-25":{"anthropic":{"tokens":4761948,"cost":3.413956,"requests":12,"input":4964,"output":43087,"cache_read":4325900,"cache_write":387997,"reasoning":0},"cursor":{"tokens":11777794,"cost":3.407316,"requests":36,"input":297577,"output":61080,"cache_read":11056998,"cache_write":362139,"reasoning":0}},"2025-08-26":{"anthropic":{"tokens":21025314,"cost":12.924961,"requests":51,"input":439098,"output":169861,"cache_read":19168116,"cache_write":1248239,"reasoning":0},"cursor":{"tokens":12175541,"cost":3.737026,"requests":28,"input":108040,"output":70563,"cache_read":11326988,"cache_write":669950,"reasoning":0}},"2026-01-31":{"anthropic":{"tokens":1131349,"cost":1.424392,"requests":8,"input":278,"output":26824,"cache_read":1069416,"cache_write":34831,"reasoning":0},"cursor":{"tokens":14477854,"cost":5.692562,"requests":17,"input":212068,"output":157132,"cache_read":13151132,"cache_write":957522,"reasoning":0},"openai":{"tokens":24638088,"cost":8.799086,"requests":14,"input":1955982,"output":101754,"cache_read":22580352,"cache_write":0,"reasoning":0}},"2026-02-05":{"openai":{"tokens":9057299,"cost":2.982059,"requests":126,"input":329317,"output":48430,"cache_read":8664448,"cache_write":0,"reasoning":15104}},"2026-02-07":{"openai":{"tokens":17797564,"cost":5.939323,"requests":160,"input":879918,"output":60980,"cache_read":16813568,"cache_write":0,"reasoning":43098}},"2026-02-08":{"anthropic":{"tokens":3290267,"cost":2.246939,"requests":136,"input":10028,"output":1045,"cache_read":3034278,"cache_write":244916,"reasoning":0},"openai":{"tokens":8563990,"cost":3.430169,"requests":88,"input":807183,"output":22042,"cache_read":7709056,"cache_write":0,"reasoning":25709}},"2026-02-09":{"anthropic":{"tokens":14584767,"cost":9.592524,"requests":202,"input":1982,"output":1304,"cache_read":14069940,"cache_write":511541,"reasoning":0}},"2026-02-11":{"openai":{"tokens":21570171,"cost":6.062915,"requests":169,"input":555862,"output":61364,"cache_read":20912128,"cache_write":0,"reasoning":40817}},"2026-02-12":{"cursor":{"tokens":18826393,"cost":6.628953,"requests":18,"input":144384,"output":187810,"cache_read":17796136,"cache_write":698063,"reasoning":0}},"2026-02-13":{"cursor":{"tokens":3661315,"cost":1.666077,"requests":14,"input":65830,"output":33206,"cache_read":3068295,"cache_write":493984,"reasoning":0},"anthropic":{"tokens":7484194,"cost":5.738945,"requests":171,"input":3599,"output":1731,"cache_read":7145049,"cache_write":333815,"reasoning":0}},"2026-02-15":{"anthropic":{"tokens":992657,"cost":1.421948,"requests":26,"input":114,"output":193,"cache_read":830835,"cache_write":161515,"reasoning":0},"cursor":{"tokens":1333370,"cost":0.716838,"requests":4,"input":23,"output":22947,"cache_read":1058873,"cache_write":251527,"reasoning":0}},"2026-02-17":{"opencode":{"tokens":21100695,"cost":0.0,"requests":271,"input":1166851,"output":125543,"cache_read":19801821,"cache_write":0,"reasoning":6480},"openai":{"tokens":34770374,"cost":10.502985,"requests":379,"input":1256032,"output":106150,"cache_read":33337856,"cache_write":0,"reasoning":70336}},"2026-02-18":{"cursor":{"tokens":1344934,"cost":0.434746,"requests":10,"input":10933,"output":7658,"cache_read":1282797,"cache_write":43546,"reasoning":0},"openai":{"tokens":44378750,"cost":14.539512,"requests":385,"input":2106248,"output":140227,"cache_read":42022528,"cache_write":0,"reasoning":109747}},"2026-02-19":{"openai":{"tokens":22389779,"cost":6.266141,"requests":159,"input":854079,"output":36249,"cache_read":21463168,"cache_write":0,"reasoning":36283}},"2026-02-21":{"opencode":{"tokens":29596079,"cost":0.0,"requests":440,"input":206723,"output":104084,"cache_read":28085010,"cache_write":1200262,"reasoning":0},"anthropic":{"tokens":1272629,"cost":0.751379,"requests":26,"input":247,"output":87,"cache_read":1195338,"cache_write":76957,"reasoning":0}},"2026-02-22":{"openai":{"tokens":65013389,"cost":18.859363,"requests":545,"input":2401169,"output":109925,"cache_read":62344576,"cache_write":0,"reasoning":157719},"opencode":{"tokens":84907438,"cost":0.0,"requests":753,"input":767806,"output":170540,"cache_read":80667614,"cache_write":3301478,"reasoning":0},"anthropic":{"tokens":5686832,"cost":3.98289,"requests":117,"input":29216,"output":498,"cache_read":5077873,"cache_write":579245,"reasoning":0}},"2026-02-24":{"openai":{"tokens":80373026,"cost":23.880838,"requests":594,"input":3475422,"output":145404,"cache_read":76583552,"cache_write":0,"reasoning":168648},"anthropic":{"tokens":18151064,"cost":11.990848,"requests":200,"input":6476,"output":2408,"cache_read":17635793,"cache_write":506387,"reasoning":0}},"2026-02-25":{"anthropic":{"tokens":4029842,"cost":5.863728,"requests":61,"input":8346,"output":387,"cache_read":3331573,"cache_write":689536,"reasoning":0},"openai":{"tokens":78249104,"cost":24.575083,"requests":552,"input":4036855,"output":157083,"cache_read":73885056,"cache_write":0,"reasoning":170110}},"2026-02-26":{"anthropic":{"tokens":9768927,"cost":5.854297,"requests":2,"input":19813,"output":38158,"cache_read":9444173,"cache_write":266783,"reasoning":0}},"2026-07-01":{"anthropic":{"tokens":4520816,"cost":3.823325,"requests":90,"input":24719,"output":58933,"cache_read":4167574,"cache_write":269590,"reasoning":0},"zhipu":{"tokens":6511420,"cost":2.301667,"requests":88,"input":230040,"output":83684,"cache_read":6197696,"cache_write":0,"reasoning":0}},"2026-07-04":{"cursor":{"tokens":11887599,"cost":7.869893,"requests":22,"input":422681,"output":59958,"cache_read":11404960,"cache_write":0,"reasoning":0}},"2026-07-05":{"zai":{"tokens":7865402,"cost":2.434833,"requests":4,"input":180869,"output":44357,"cache_read":7640176,"cache_write":0,"reasoning":0},"cursor":{"tokens":42044145,"cost":30.289596,"requests":109,"input":2846991,"output":303829,"cache_read":38759843,"cache_write":133482,"reasoning":0},"anthropic":{"tokens":19359863,"cost":17.338278,"requests":31,"input":340,"output":194325,"cache_read":18031504,"cache_write":1133694,"reasoning":0}},"2026-07-11":{"anthropic":{"tokens":383993308,"cost":187.05676,"requests":821,"input":222972,"output":909606,"cache_read":376123399,"cache_write":6737331,"reasoning":0},"cursor":{"tokens":5253976,"cost":1.199847,"requests":10,"input":270150,"output":29568,"cache_read":4954258,"cache_write":0,"reasoning":0}},"2026-08-05":{"openai":{"tokens":1907168,"cost":2.30222,"requests":26,"input":260180,"output":3539,"cache_read":1640960,"cache_write":0,"reasoning":2489}},"2026-10-10":{"cursor":{"tokens":93767,"cost":0.082434,"requests":1,"input":20778,"output":797,"cache_read":72192,"cache_write":0,"reasoning":0},"openai":{"tokens":88995179,"cost":64.063234,"requests":861,"input":2081272,"output":327665,"cache_read":86435840,"cache_write":0,"reasoning":150402}},"2026-10-11":{"openai":{"tokens":85788595,"cost":25.858214,"requests":821,"input":2331224,"output":190905,"cache_read":83210240,"cache_write":0,"reasoning":56226}},"2026-10-18":{"openai":{"tokens":29294104,"cost":11.232847,"requests":184,"input":1089297,"output":111403,"cache_read":28034048,"cache_write":0,"reasoning":59356},"opencode":{"tokens":67918397,"cost":0.0,"requests":749,"input":1944343,"output":182766,"cache_read":65668224,"cache_write":0,"reasoning":123064},"ollama":{"tokens":148712,"cost":0.019988,"requests":10,"input":146657,"output":2025,"cache_read":30,"cache_write":0,"reasoning":0},"ollama-launch":{"tokens":4556,"cost":0.000424,"requests":2,"input":4100,"output":456,"cache_read":0,"cache_write":0,"reasoning":0}},"2026-11-02":{"openai":{"tokens":1344240,"cost":1.945075,"requests":29,"input":114860,"output":7453,"cache_read":1219584,"cache_write":0,"reasoning":2343},"anthropic":{"tokens":186523327,"cost":30.87719,"requests":442,"input":951,"output":474262,"cache_read":183999537,"cache_write":2048577,"reasoning":0}},"2026-11-07":{"openai":{"tokens":1967914,"cost":1.917294,"requests":31,"input":67372,"output":20418,"cache_read":1876608,"cache_write":0,"reasoning":3516}},"2026-11-11":{"anthropic":{"tokens":81120151,"cost":22.210956,"requests":358,"input":804,"output":367512,"cache_read":79703626,"cache_write":1048209,"reasoning":0},"openai":{"tokens":37370582,"cost":10.776087,"requests":267,"input":1368176,"output":94974,"cache_read":35876736,"cache_write":0,"reasoning":30696}},"2026-11-30":{"xai":{"tokens":0,"cost":0.0,"requests":7,"input":0,"output":0,"cache_read":0,"cache_write":0,"reasoning":0}},"2026-12-06":{"google":{"tokens":69305896,"cost":21.325941,"requests":299,"input":6602746,"output":191784,"cache_read":62431765,"cache_write":0,"reasoning":79601},"nous":{"tokens":1059121,"cost":0.0,"requests":56,"input":75,"output":7796,"cache_read":969505,"cache_write":75130,"reasoning":6615}},"2026-12-07":{"anthropic":{"tokens":97126154,"cost":29.841942,"requests":518,"input":1146,"output":366160,"cache_read":95152541,"cache_write":1606307,"reasoning":0},"nous":{"tokens":92011458,"cost":0.0,"requests":86,"input":8358639,"output":375814,"cache_read":82699776,"cache_write":0,"reasoning":577229},"google":{"tokens":64300288,"cost":28.729919,"requests":374,"input":8123750,"output":477156,"cache_read":55575531,"cache_write":0,"reasoning":123851}},"2026-12-22":{"openai":{"tokens":13698943,"cost":5.208185,"requests":452,"input":1595418,"output":69249,"cache_read":12033093,"cache_write":0,"reasoning":1183},"anthropic":{"tokens":50159409,"cost":24.458767,"requests":152,"input":346,"output":450986,"cache_read":48563067,"cache_write":1145010,"reasoning":0}},"2026-03-30":{"anthropic":{"tokens":626142,"cost":0.744866,"requests":22,"input":40,"output":4433,"cache_read":535397,"cache_write":86272,"reasoning":0}},"2026-06-14":{"anthropic":{"tokens":4294059,"cost":2.069487,"requests":55,"input":84,"output":22508,"cache_read":4192489,"cache_write":78978,"reasoning":0}},"2026-10-30":{"anthropic":{"tokens":155057421,"cost":44.358626,"requests":357,"input":770,"output":382224,"cache_read":153933891,"cache_write":740536,"reasoning":0},"openai":{"tokens":8423194,"cost":10.470412,"requests":92,"input":144381,"output":12758,"cache_read":8263552,"cache_write":0,"reasoning":2503}},"2026-10-31":{"anthropic":{"tokens":424185357,"cost":122.605731,"requests":805,"input":1788,"output":779111,"cache_read":418848143,"cache_write":4556315,"reasoning":0}},"2026-11-01":{"anthropic":{"tokens":569261983,"cost":100.659474,"requests":1396,"input":3142,"output":1244607,"cache_read":563982645,"cache_write":4031589,"reasoning":0}},"2026-11-03":{"anthropic":{"tokens":189047518,"cost":31.220472,"requests":568,"input":1188,"output":582908,"cache_read":186452846,"cache_write":2010576,"reasoning":0}}},"fx":{"base":"USD","date":"2026-12-23","rates":{"AUD":1.5393,"CAD":1.4381,"EUR":0.9365,"GBP":0.78357,"JPY":161.76},"fetched_at":"2026-12-24T13:23:03+00:00","source":"ECB via frankfurter.app"},"daily":[{"date":"2025-08-08","input":175759,"output":34830,"cache_read":2481907,"cache_write":90488,"reasoning":0,"cost":0.870458,"requests":29,"tokens":2782984},{"date":"2025-08-09","input":1053101,"output":361280,"cache_read":16710416,"cache_write":1465238,"reasoning":0,"cost":7.128111,"requests":84,"tokens":19590035},{"date":"2025-08-10","input":488615,"output":374653,"cache_read":54180750,"cache_write":2547211,"reasoning":0,"cost":19.884362,"requests":95,"tokens":57591229},{"date":"2025-08-14","input":0,"output":3555,"cache_read":1179068,"cache_write":54505,"reasoning":0,"cost":0.363492,"requests":1,"tokens":1237128},{"date":"2025-08-15","input":0,"output":1914,"cache_read":961975,"cache_write":9768,"reasoning":0,"cost":0.257918,"requests":2,"tokens":973657},{"date":"2025-08-17","input":176996,"output":72697,"cache_read":10323496,"cache_write":874710,"reasoning":0,"cost":3.767688,"requests":22,"tokens":11447899},{"date":"2025-08-19","input":208094,"output":162748,"cache_read":26514523,"cache_write":605576,"reasoning":0,"cost":7.895286,"requests":22,"tokens":27490941},{"date":"2025-08-20","input":140159,"output":17994,"cache_read":7170057,"cache_write":167687,"reasoning":0,"cost":2.505865,"requests":9,"tokens":7495897},{"date":"2025-08-21","input":317154,"output":116221,"cache_read":25299240,"cache_write":870085,"reasoning":0,"cost":7.051095,"requests":50,"tokens":26602700},{"date":"2025-08-22","input":526486,"output":148502,"cache_read":13204396,"cache_write":622267,"reasoning":0,"cost":4.835372,"requests":68,"tokens":14501651},{"date":"2025-08-23","input":504160,"output":121336,"cache_read":20249347,"cache_write":728894,"reasoning":0,"cost":6.449098,"requests":58,"tokens":21603737},{"date":"2025-08-24","input":1453897,"output":81512,"cache_read":9997513,"cache_write":448762,"reasoning":0,"cost":3.525914,"requests":38,"tokens":11981684},{"date":"2025-08-25","input":302541,"output":104167,"cache_read":15382898,"cache_write":750136,"reasoning":0,"cost":6.821272,"requests":48,"tokens":16539742},{"date":"2025-08-26","input":547138,"output":240424,"cache_read":30495104,"cache_write":1918189,"reasoning":0,"cost":16.661987,"requests":79,"tokens":33200855},{"date":"2026-01-31","input":2168328,"output":285710,"cache_read":36800900,"cache_write":992353,"reasoning":0,"cost":15.91604,"requests":39,"tokens":40247291},{"date":"2026-02-05","input":329317,"output":48430,"cache_read":8664448,"cache_write":0,"reasoning":15104,"cost":2.982059,"requests":126,"tokens":9057299},{"date":"2026-02-07","input":879918,"output":60980,"cache_read":16813568,"cache_write":0,"reasoning":43098,"cost":5.939323,"requests":160,"tokens":17797564},{"date":"2026-02-08","input":817211,"output":23087,"cache_read":10743334,"cache_write":244916,"reasoning":25709,"cost":5.677108,"requests":224,"tokens":11854257},{"date":"2026-02-09","input":1982,"output":1304,"cache_read":14069940,"cache_write":511541,"reasoning":0,"cost":9.592524,"requests":202,"tokens":14584767},{"date":"2026-02-11","input":555862,"output":61364,"cache_read":20912128,"cache_write":0,"reasoning":40817,"cost":6.062915,"requests":169,"tokens":21570171},{"date":"2026-02-12","input":144384,"output":187810,"cache_read":17796136,"cache_write":698063,"reasoning":0,"cost":6.628953,"requests":18,"tokens":18826393},{"date":"2026-02-13","input":69429,"output":34937,"cache_read":10213344,"cache_write":827799,"reasoning":0,"cost":7.405023,"requests":185,"tokens":11145509},{"date":"2026-02-15","input":137,"output":23140,"cache_read":1889708,"cache_write":413042,"reasoning":0,"cost":2.138786,"requests":30,"tokens":2326027},{"date":"2026-02-17","input":2422883,"output":231693,"cache_read":53139677,"cache_write":0,"reasoning":76816,"cost":10.502985,"requests":650,"tokens":55871069},{"date":"2026-02-18","input":2117181,"output":147885,"cache_read":43305325,"cache_write":43546,"reasoning":109747,"cost":14.974258,"requests":395,"tokens":45723684},{"date":"2026-02-19","input":854079,"output":36249,"cache_read":21463168,"cache_write":0,"reasoning":36283,"cost":6.266141,"requests":159,"tokens":22389779},{"date":"2026-02-21","input":206970,"output":104171,"cache_read":29280348,"cache_write":1277219,"reasoning":0,"cost":0.751379,"requests":466,"tokens":30868708},{"date":"2026-02-22","input":3198191,"output":280963,"cache_read":148090063,"cache_write":3880723,"reasoning":157719,"cost":22.842253,"requests":1415,"tokens":155607659},{"date":"2026-02-24","input":3481898,"output":147812,"cache_read":94219345,"cache_write":506387,"reasoning":168648,"cost":35.871687,"requests":794,"tokens":98524090},{"date":"2026-02-25","input":4045201,"output":157470,"cache_read":77216629,"cache_write":689536,"reasoning":170110,"cost":30.438811,"requests":613,"tokens":82278946},{"date":"2026-02-26","input":19813,"output":38158,"cache_read":9444173,"cache_write":266783,"reasoning":0,"cost":5.854297,"requests":2,"tokens":9768927},{"date":"2026-03-30","input":40,"output":4433,"cache_read":535397,"cache_write":86272,"reasoning":0,"cost":0.744866,"requests":22,"tokens":626142},{"date":"2026-06-14","input":84,"output":22508,"cache_read":4192489,"cache_write":78978,"reasoning":0,"cost":2.069487,"requests":55,"tokens":4294059},{"date":"2026-07-01","input":254759,"output":142617,"cache_read":10365270,"cache_write":269590,"reasoning":0,"cost":6.124992,"requests":178,"tokens":11032236},{"date":"2026-07-04","input":422681,"output":59958,"cache_read":11404960,"cache_write":0,"reasoning":0,"cost":7.869893,"requests":22,"tokens":11887599},{"date":"2026-07-05","input":3028200,"output":542511,"cache_read":64431523,"cache_write":1267176,"reasoning":0,"cost":50.062707,"requests":144,"tokens":69269410},{"date":"2026-07-11","input":493122,"output":939174,"cache_read":381077657,"cache_write":6737331,"reasoning":0,"cost":188.256607,"requests":831,"tokens":389247284},{"date":"2026-08-05","input":260180,"output":3539,"cache_read":1640960,"cache_write":0,"reasoning":2489,"cost":2.30222,"requests":26,"tokens":1907168},{"date":"2026-10-10","input":2102050,"output":328462,"cache_read":86508032,"cache_write":0,"reasoning":150402,"cost":64.145668,"requests":862,"tokens":89088946},{"date":"2026-10-11","input":2331224,"output":190905,"cache_read":83210240,"cache_write":0,"reasoning":56226,"cost":25.858214,"requests":821,"tokens":85788595},{"date":"2026-10-18","input":3184397,"output":296650,"cache_read":93702302,"cache_write":0,"reasoning":182420,"cost":11.253259,"requests":945,"tokens":97365769},{"date":"2026-10-30","input":145151,"output":394982,"cache_read":162197443,"cache_write":740536,"reasoning":2503,"cost":54.829038,"requests":449,"tokens":163480615},{"date":"2026-10-31","input":1788,"output":779111,"cache_read":418848143,"cache_write":4556315,"reasoning":0,"cost":122.605731,"requests":805,"tokens":424185357},{"date":"2026-11-01","input":3142,"output":1244607,"cache_read":563982645,"cache_write":4031589,"reasoning":0,"cost":100.659474,"requests":1396,"tokens":569261983},{"date":"2026-11-02","input":115811,"output":481715,"cache_read":185219121,"cache_write":2048577,"reasoning":2343,"cost":32.822265,"requests":471,"tokens":187867567},{"date":"2026-11-03","input":1188,"output":582908,"cache_read":186452846,"cache_write":2010576,"reasoning":0,"cost":31.220472,"requests":568,"tokens":189047518},{"date":"2026-11-07","input":67372,"output":20418,"cache_read":1876608,"cache_write":0,"reasoning":3516,"cost":1.917294,"requests":31,"tokens":1967914},{"date":"2026-11-11","input":1368980,"output":462486,"cache_read":115580362,"cache_write":1048209,"reasoning":30696,"cost":32.987043,"requests":625,"tokens":118490733},{"date":"2026-11-30","input":0,"output":0,"cache_read":0,"cache_write":0,"reasoning":0,"cost":0.0,"requests":7,"tokens":0},{"date":"2026-12-06","input":6602821,"output":199580,"cache_read":63401270,"cache_write":75130,"reasoning":86216,"cost":21.325941,"requests":355,"tokens":70365017},{"date":"2026-12-07","input":16483535,"output":1219130,"cache_read":233427848,"cache_write":1606307,"reasoning":701080,"cost":58.571861,"requests":978,"tokens":253437900},{"date":"2026-12-08","input":4735150,"output":347717,"cache_read":73219356,"cache_write":232250,"reasoning":264987,"cost":17.060946,"requests":840,"tokens":78799460},{"date":"2026-12-09","input":8156156,"output":1281135,"cache_read":289465318,"cache_write":838879,"reasoning":388290,"cost":99.100364,"requests":1034,"tokens":300129778},{"date":"2026-12-10","input":1250306,"output":1473908,"cache_read":379127115,"cache_write":6477079,"reasoning":105509,"cost":97.272899,"requests":2434,"tokens":388433917},{"date":"2026-12-11","input":15054427,"output":917135,"cache_read":261536347,"cache_write":3942785,"reasoning":442722,"cost":89.217581,"requests":1318,"tokens":281893416},{"date":"2026-12-12","input":2281241,"output":999137,"cache_read":154152949,"cache_write":2830762,"reasoning":174825,"cost":59.396988,"requests":1142,"tokens":160438914},{"date":"2026-12-13","input":5340080,"output":1051997,"cache_read":242791392,"cache_write":2861552,"reasoning":273125,"cost":100.300517,"requests":1823,"tokens":252318146},{"date":"2026-12-14","input":5159859,"output":1426729,"cache_read":298441497,"cache_write":3895222,"reasoning":332325,"cost":99.791269,"requests":2159,"tokens":309255632},{"date":"2026-12-15","input":11494104,"output":2276345,"cache_read":548754484,"cache_write":6100106,"reasoning":485961,"cost":196.084617,"requests":3733,"tokens":569111000},{"date":"2026-12-16","input":608529,"output":30090,"cache_read":3518208,"cache_write":0,"reasoning":69579,"cost":0.0,"requests":316,"tokens":4226406},{"date":"2026-12-17","input":406640,"output":21380,"cache_read":1348864,"cache_write":0,"reasoning":47488,"cost":0.0,"requests":220,"tokens":1824372},{"date":"2026-12-18","input":390685,"output":31794,"cache_read":2436096,"cache_write":0,"reasoning":71706,"cost":0.0,"requests":248,"tokens":2930281},{"date":"2026-12-19","input":2333969,"output":904188,"cache_read":202236514,"cache_write":3077380,"reasoning":183741,"cost":97.812622,"requests":1814,"tokens":208735792},{"date":"2026-12-20","input":29224140,"output":3561162,"cache_read":1276604055,"cache_write":4898458,"reasoning":3181678,"cost":208.392536,"requests":7311,"tokens":1317469493},{"date":"2026-12-21","input":42135711,"output":4879160,"cache_read":2693184875,"cache_write":890471,"reasoning":5352570,"cost":74.153206,"requests":8558,"tokens":2746442787},{"date":"2026-12-22","input":1595764,"output":520235,"cache_read":60596160,"cache_write":1145010,"reasoning":1183,"cost":29.666952,"requests":604,"tokens":63858352},{"date":"2026-12-23","input":4751970,"output":883514,"cache_read":230417781,"cache_write":1536478,"reasoning":385438,"cost":34.965343,"requests":540,"tokens":237975181},{"date":"2026-12-24","input":2415423,"output":183956,"cache_read":72125568,"cache_write":0,"reasoning":112485,"cost":0.668261,"requests":673,"tokens":74837432}],"sources":[{"source":"claude-code","status":"missing","detail":"no logs at ~/.claude/projects"},{"source":"codex","status":"missing","detail":"no logs under ~/.codex/sessions"},{"source":"opencode","status":"missing","detail":"no logs under ~/.local/share/opencode"},{"source":"tokscale-graph","status":"ok","detail":"20 day rows over 16 days (2026-12-08 \u2192 2026-12-24) from sandbox-graph.json"},{"source":"Sandbox coverage","status":"info","detail":"324,880,273 tokens \u00b7 92 sessions \u00b7 16 active days \u00b7 2026-12-08 \u2192 2026-12-24"},{"source":"tokscale-graph","status":"ok","detail":"207 day rows over 58 days (2025-08-08 \u2192 2026-12-23) from mac-graph.json"},{"source":"Mac coverage","status":"info","detail":"8,776,051,723 tokens \u00b7 2244 sessions \u00b7 58 active days \u00b7 2025-08-08 \u2192 2026-12-23"},{"source":"tokscale-graph","status":"ok","detail":"11 day rows over 7 days (2026-03-30 \u2192 2026-11-03) from pc-graph.json"},{"source":"Windows PC coverage","status":"info","detail":"1,537,842,454 tokens \u00b7 87 sessions \u00b7 7 active days \u00b7 2026-03-30 \u2192 2026-11-03"},{"source":"mac-export-check","status":"info","detail":"dated 8,776,051,723 vs all-time 8,776,051,723 tokens (+0.0%)"},{"source":"mac-export-source","status":"info","detail":"dated export (all-time kept only for the cross-check)"}]};
 if(!getComputedStyle(document.documentElement).getPropertyValue('--card').trim())
   document.documentElement.classList.add('standalone');
 
-/* ---------- helpers (mirror the dashboard) ---------- */
+/* ---------- helpers ---------- */
 const fmt = n => n >= 1e9 ? (n/1e9).toFixed(2)+'B'
              : n >= 1e6 ? (n/1e6).toFixed(n >= 1e8 ? 1 : 2)+'M'
              : n >= 1e3 ? (n/1e3).toFixed(n >= 1e4 ? 0 : 1)+'k'
              : String(Math.round(n));
+const esc = x => String(x).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const CUR = {USD:{s:'$'}, GBP:{s:'£'}, EUR:{s:'€'}};
 const FX = DATA.fx && DATA.fx.rates ? DATA.fx : null;
 let currency = 'USD';
@@ -267,194 +266,481 @@ const money = c => {
   if(v > 0) return s + v.toFixed(3);
   return s + '0';
 };
-const esc = x => String(x).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const cssVar = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const PAL = ['--v1','--v2','--v3','--amber','--mint','--rose','--lime','--indigo','--fuchsia','--teal','--gold'];
 const HEX = ['#c084fc','#818cf8','#38bdf8','#ffb46e','#5eead4','#fb7185','#a3e635','#a5b4fc','#e879f9','#2dd4bf','#fcd34d'];
 const colorOf = {};
 const color = (key, i) => colorOf[key] || (colorOf[key] = cssVar(PAL[(i ?? Object.keys(colorOf).length) % PAL.length]) || HEX[(i ?? 0) % HEX.length]);
-const PROVIDER_COLOR = {};
-DATA.by_provider.forEach((p, i) => { PROVIDER_COLOR[p.provider] = cssVar(PAL[i % PAL.length]) || HEX[i % HEX.length]; });
+const PROV = {};
+DATA.by_provider.forEach((p, i) => { PROV[p.provider] = cssVar(PAL[i % PAL.length]) || HEX[i % HEX.length]; });
 
-const agents  = DATA.by_agent.filter(a => a.tokens > 0);
-const models  = DATA.by_model.filter(m => m.tokens > 0);
-const total   = DATA.totals.tokens;
-agents.forEach((a, i) => color('agent:' + a.agent, i + 3));
+const allAgents = DATA.by_agent.filter(a => a.tokens > 0);
+const allModels = DATA.by_model.filter(m => m.tokens > 0);
+const TOTAL = DATA.totals.tokens;
+allAgents.forEach((a, i) => color('agent:' + a.agent, i + 3));
 
-/* ---------- build the galaxy ---------- */
-const MAXR = Math.max(1, ...models.map(m => m.tokens), ...agents.map(a => a.tokens));
-const nodes = Galaxy.galaxyLayout(agents, { width: 1600, height: 1000, pad: 172, minDist: 252 });
-const byKey = Object.fromEntries(nodes.map(n => [n.key, n]));
-const CX = 800, CY = 500;
-let focused = null;
+const cam = { yaw: 24, pitch: 52, dist: 1650, fov: 1500, zoom: 1, panX: 0, panY: 0 };
+const target = { yaw: 24, pitch: 52, zoom: 1, panX: 0, panY: 0 };
+const state = { mode:'full', playing:false, t:0, selected:null, selectedPlanet:null, hover:null, hiddenLabels:0 };
+const MAXTOK = Math.max(...allAgents.map(a => a.tokens));
 
-const svg = document.getElementById('galaxy');
+/* ---------- procedural planet textures ---------- */
+const texCache = {};
+function rng(seed){ let s = Math.floor(seed * 100000) + 12345; return () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff); }
+function shade(hex, amt){
+  const n = parseInt(hex.slice(1), 16), cl = v => Math.max(0, Math.min(255, Math.round(v)));
+  return `rgb(${cl(((n >> 16) & 255) * amt)},${cl(((n >> 8) & 255) * amt)},${cl((n & 255) * amt)})`;
+}
+function texture(spec, base){
+  const key = spec.name + spec.archetype;
+  if(texCache[key]) return texCache[key];
+  const W = 320, H = 160, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d'), r = rng(spec.seed * 9973 + 7);
+  x.fillStyle = shade(base, 0.78); x.fillRect(0, 0, W, H);
+  const banded = spec.archetype === 'gas' || spec.archetype === 'banded';
+  if(banded){
+    const bands = 16 + Math.floor(r() * 10);
+    let y = 0;
+    for(let i = 0; i < bands; i++){
+      const h = H / bands * (0.6 + r() * 0.9);
+      x.fillStyle = shade(base, (spec.archetype === 'banded' ? 0.55 + r() * 0.85 : 0.8 + r() * 0.4));
+      x.globalAlpha = 0.9;
+      x.beginPath();
+      x.moveTo(0, y);
+      for(let px = 0; px <= W; px += 16) x.lineTo(px, y + Math.sin(px / 40 + i) * 3);
+      x.lineTo(W, y + h); x.lineTo(0, y + h); x.closePath(); x.fill();
+      y += h;
+    }
+    x.globalAlpha = 1;
+    if(spec.archetype === 'banded'){
+      const sx = W * (0.25 + r() * 0.5), sy = H * (0.4 + r() * 0.25);
+      x.fillStyle = shade(base, 1.3);
+      x.beginPath(); x.ellipse(sx, sy, 26, 13, 0, 0, Math.PI * 2); x.fill();
+      x.fillStyle = shade(base, 0.85);
+      x.beginPath(); x.ellipse(sx, sy, 16, 8, 0, 0, Math.PI * 2); x.fill();
+    }
+  } else {
+    for(let i = 0; i < 240; i++){
+      x.fillStyle = shade(base, 0.7 + r() * 0.7); x.globalAlpha = 0.5;
+      x.beginPath(); x.arc(r() * W, r() * H, 3 + r() * 22, 0, Math.PI * 2); x.fill();
+    }
+    x.globalAlpha = 1;
+    if(spec.archetype === 'ocean'){
+      for(let i = 0; i < 24; i++){
+        const px = r() * W, py = r() * H;
+        x.fillStyle = shade(base, 1.55 + r() * 0.4);
+        x.beginPath(); x.moveTo(px, py);
+        for(let a = 0; a < 7; a++) x.lineTo(px + Math.cos(a) * (8 + r() * 22), py + Math.sin(a) * (6 + r() * 14));
+        x.closePath(); x.fill();
+      }
+      for(let i = 0; i < 18; i++){
+        x.fillStyle = 'rgba(255,255,255,.32)';
+        x.beginPath(); x.ellipse(r() * W, r() * H, 20 + r() * 30, 5 + r() * 5, 0, 0, Math.PI * 2); x.fill();
+      }
+    }
+    if(spec.archetype === 'ice'){
+      for(let i = 0; i < 40; i++){
+        x.strokeStyle = 'rgba(255,255,255,.26)'; x.lineWidth = 1;
+        x.beginPath(); x.moveTo(r() * W, r() * H); x.lineTo(r() * W, r() * H); x.stroke();
+      }
+    }
+    if(spec.archetype === 'rocky'){
+      for(let i = 0; i < 30; i++){
+        const px = r() * W, py = r() * H, rr = 3 + r() * 9;
+        x.fillStyle = shade(base, 0.55);
+        x.beginPath(); x.arc(px, py, rr, 0, Math.PI * 2); x.fill();
+        x.fillStyle = shade(base, 1.2);
+        x.beginPath(); x.arc(px - rr * 0.3, py - rr * 0.3, rr * 0.6, 0, Math.PI * 2); x.fill();
+      }
+    }
+  }
+  texCache[key] = c;
+  return c;
+}
+
+/* ---------- starfield ---------- */
+let starLayer = null;
+function buildStars(w, h){
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'), r = rng(4242);
+  const g = x.createRadialGradient(w * 0.5, h * 0.5, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.62);
+  g.addColorStop(0, 'rgba(120,90,220,.20)'); g.addColorStop(.45, 'rgba(60,70,150,.10)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  for(let i = 0; i < 1100; i++){
+    x.fillStyle = `rgba(255,255,255,${0.25 + r() * 0.65})`;
+    x.beginPath(); x.arc(r() * w, r() * h, r() < 0.93 ? 0.5 : 0.9, 0, Math.PI * 2); x.fill();
+  }
+  for(let i = 0; i < 220; i++){
+    const a = r() * Math.PI * 2, rad = 60 + Math.pow(r(), 0.6) * Math.min(w, h) * 0.5;
+    x.fillStyle = `rgba(${170 + r() * 70 | 0},${150 + r() * 70 | 0},255,${0.015 + r() * 0.035})`;
+    x.beginPath(); x.arc(w / 2 + Math.cos(a) * rad * 1.5, h / 2 + Math.sin(a) * rad * 0.7, 2 + r() * 6, 0, Math.PI * 2); x.fill();
+  }
+  starLayer = c;
+}
+
+/* ---------- scene ---------- */
+const cv = document.getElementById('sky'), ctx = cv.getContext('2d');
+let W = 900, H = 640, DPR = 1, lastBodies = [], hitBodies = [];
+const bodyFont = () => getComputedStyle(document.body).fontFamily;
+
+function planetList(){
+  const list = Orbit3D.visibleSet(allAgents, state.mode);
+  const count = list.length;
+  return list.map((a, i) => {
+    const spec = Orbit3D.planetSpec(a, { max: MAXTOK });
+    return { agent: a.agent, tokens: a.tokens, cost: a.cost || 0, requests: a.requests || 0,
+             r: spec.r * (state.mode === 'inner' ? 1.2 : 1), archetype: spec.archetype, seed: spec.seed,
+             orbitFrac: Orbit3D.orbitRadiusFor(i, count, { inner: 0.3, outer: 1.0 }),
+             phase: i * 2.39996 + Orbit3D.seeded(a.agent) * 0.5,   // even spread, stable per agent
+             speed: 0.09 + Orbit3D.speedFor(1) * 0.05 };
+  });
+}
+function orbitPx(p){
+  const narrow = W < 620;
+  const R_MAX = Math.min(W * (narrow ? 0.36 : 0.46), H * (narrow ? 0.38 : 0.44));
+  return (narrow ? 34 : 58) + p.orbitFrac * (R_MAX - (narrow ? 34 : 58));
+}
+
+function roundRect(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
 function render(){
-  const defs = nodes.map((n, i) => `<radialGradient id="halo${i}">
-      <stop offset="0%" stop-color="${color('agent:' + n.key, i + 3)}" stop-opacity=".55"/>
-      <stop offset="60%" stop-color="${color('agent:' + n.key, i + 3)}" stop-opacity=".18"/>
-      <stop offset="100%" stop-color="${color('agent:' + n.key, i + 3)}" stop-opacity="0"/></radialGradient>`).join('');
+  const cx = W / 2 + cam.panX, cy = H / 2 + cam.panY;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  if(starLayer) ctx.drawImage(starLayer, 0, 0, W, H);
 
-  let out = `<defs>${defs}
-    <radialGradient id="coreglow"><stop offset="0%" stop-color="#fff" stop-opacity=".85"/>
-      <stop offset="30%" stop-color="#c084fc" stop-opacity=".35"/>
-      <stop offset="100%" stop-color="#c084fc" stop-opacity="0"/></radialGradient></defs>`;
+  const list = planetList();
+  const sunR = Math.max(18, Math.min(W, H) * 0.03) * cam.zoom;
 
-  // galactic core = every token counted
-  if(!focused) out += `<circle cx="${CX}" cy="${CY}" r="190" fill="url(#coreglow)" opacity=".4"/>`;
-
-  nodes.forEach((n, i) => {
-    const agent = agents.find(a => a.agent === n.key);
-    const mine = models.filter(m => m.agent === n.key);
-    const c = color('agent:' + n.key, i + 3);
-    const isFocus = focused === n.key;
-    const dim = focused && !isFocus ? ' faded' : '';
-    const k = isFocus ? 2.0 : 1;                       // focused system is redrawn at double size
-    const px = isFocus ? CX : n.x, py = isFocus ? CY : n.y;
-    const rDraw = n.r * k;
-    const orbits = Galaxy.planetOrbits(mine, { inner: rDraw * 0.52, outer: rDraw * 1.42 });
-
-    let inner = `<circle cx="0" cy="0" r="${(rDraw * 0.9).toFixed(1)}" fill="url(#halo${i})"/>`;
-    inner += `<circle class="hit" cx="0" cy="0" r="${(rDraw * 1.42 + 22).toFixed(1)}"></circle>`;
-    orbits.forEach(o => {
-      inner += `<circle cx="0" cy="0" r="${o.orbit}" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="1"/>`;
-      inner += `<g class="spinner" style="animation-duration:${o.period}s;animation-delay:-${((o.phase / 360) * o.period).toFixed(2)}s;`
-             + `animation-direction:${o.dir < 0 ? 'reverse' : 'normal'}">`
-             + `<circle class="planet" cx="${o.orbit}" cy="0" r="${(o.radius * (isFocus ? 1.15 : 1)).toFixed(2)}".
-                  fill="${PROVIDER_COLOR[o.provider] || c}"
-                  data-model="${esc(o.model)}" data-agent="${esc(o.agent)}"></circle></g>`;
-    });
-    inner += `<circle cx="0" cy="0" r="${(rDraw * 0.30).toFixed(1)}" fill="${c}" opacity=".95"/>
-              <circle cx="0" cy="0" r="${(rDraw * 0.30 + 2).toFixed(1)}" fill="none" stroke="${c}" stroke-opacity=".35"/>`;
-    const labelY = rDraw * 1.42 + 16, wPx = Math.max(n.key.length * 6.6, 96);
-    inner += `<rect x="${(-wPx / 2).toFixed(0)}" y="${(labelY - 14).toFixed(0)}" width="${wPx.toFixed(0)}" height="31"
-                rx="9" fill="rgba(5,6,10,.72)" stroke="rgba(255,255,255,.08)"/>`;
-    inner += `<text y="${labelY.toFixed(0)}" text-anchor="middle" style="font-size:12px;font-weight:600">${esc(n.key)}</text>`;
-    inner += `<text y="${(labelY + 14).toFixed(0)}" text-anchor="middle"
-                style="font-size:10.5px;fill:currentColor;opacity:.62">${fmt(agent.tokens)} · ${mine.length} model${mine.length === 1 ? '' : 's'}</text>`;
-
-    out += `<g class="sys${dim}" data-agent="${esc(n.key)}" style="transform:translate(${px}px, ${py}px)">${inner}</g>`;
+  list.forEach(p => {                                    // orbit rings, projected
+    const R = orbitPx(p);
+    ctx.beginPath();
+    for(let i = 0; i <= 110; i++){
+      const a = i / 110 * Math.PI * 2;
+      const pr = Orbit3D.project({ x: Math.cos(a) * R, y: 0, z: Math.sin(a) * R }, cam, W, H);
+      const sx = pr.x + cam.panX, sy = pr.y + cam.panY;
+      i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy);
+    }
+    const sel = state.selectedPlanet === p.agent;
+    ctx.strokeStyle = sel ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.10)';
+    ctx.lineWidth = sel ? 1.6 : 1;
+    ctx.stroke();
   });
 
-  svg.innerHTML = out;
-  wire();
-}
+  const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, sunR * 4.4);
+  glow.addColorStop(0, 'rgba(255,248,225,.92)'); glow.addColorStop(.2, 'rgba(255,196,120,.34)');
+  glow.addColorStop(.5, 'rgba(255,150,90,.09)'); glow.addColorStop(1, 'rgba(255,120,80,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(cx, cy, sunR * 4.4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff9ea';
+  ctx.beginPath(); ctx.arc(cx, cy, sunR * 0.5, 0, Math.PI * 2); ctx.fill();
 
-function wire(){
-  svg.querySelectorAll('.planet').forEach(p => {
-    p.addEventListener('mouseenter', ev => showTip(ev, modelTip(p.dataset.model, p.dataset.agent)));
-    p.addEventListener('mousemove', ev => moveTip(ev));
-    p.addEventListener('mouseleave', hideTip);
-    p.addEventListener('click', ev => { ev.stopPropagation(); selectModel(p.dataset.model, p.dataset.agent); });
-  });
-  svg.querySelectorAll('.sys').forEach(g => {
-    g.addEventListener('click', ev => {
-      if(ev.target.classList.contains('planet')) return;
-      focusAgent(g.dataset.agent === focused ? null : g.dataset.agent);
+  const bodies = [];
+  list.forEach(p => {
+    const R = orbitPx(p);
+    const ang = p.phase + state.t * p.speed;
+    const pos = { x: Math.cos(ang) * R, y: 0, z: Math.sin(ang) * R };
+    const proj = Orbit3D.project(pos, cam, W, H);
+    const sx = proj.x + cam.panX, sy = proj.y + cam.panY;
+    const rr = Math.max(4, Math.min(W < 620 ? 20 : 34, p.r * proj.scale * (W < 620 ? 1.15 : 1.5)));
+    const moons = Orbit3D.moonSpecs(allModels.filter(m => m.agent === p.agent), { planetR: rr });
+    bodies.push({ kind:'planet', p, sx, sy, rr, depth: proj.depth, pos, moons });
+    const moonSpeed = state.playing ? 1 : 0.3;
+    moons.forEach(m => {
+      const ma = m.phase + state.t * m.speed * moonSpeed;
+      const mp = Orbit3D.project({ x: pos.x + Math.cos(ma) * m.orbitR,
+                                    y: m.inclination * m.orbitR * 0.6,
+                                    z: pos.z + Math.sin(ma) * m.orbitR }, cam, W, H);
+      bodies.push({ kind:'moon', p, m, sx: mp.x + cam.panX, sy: mp.y + cam.panY,
+                    r: Math.max(1.4, m.r * mp.scale * 1.05), depth: mp.depth - 0.4 });
     });
   });
+  bodies.sort((a, b) => b.depth - a.depth);
+  lastBodies = bodies;
+  const moonsVisible = cam.zoom >= 1.12;
+  hitBodies = bodies
+    .filter(b => b.kind === 'planet' || moonsVisible || state.selectedPlanet === b.p.agent || state.hover === b.p.agent)
+    .map(b => ({ i: bodies.indexOf(b), sx: b.sx, sy: b.sy, sr: b.kind === 'planet' ? b.rr * 0.68 : Math.max(5, b.r) }));
+
+  bodies.forEach(b => {
+    if(b.kind !== 'planet') return;
+    const base = color('agent:' + b.p.agent, allAgents.findIndex(a => a.agent === b.p.agent) + 3);
+    const tex = texture(b.p, base), rr = b.rr;
+    const spin = (state.t * 0.03 + b.p.phase / (Math.PI * 2)) % 1;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(b.sx, b.sy, rr, 0, Math.PI * 2); ctx.clip();
+    const off = spin * tex.width;
+    ctx.drawImage(tex, -off, b.sy - rr, tex.width, rr * 2);
+    ctx.drawImage(tex, tex.width - off, b.sy - rr, tex.width, rr * 2);
+    const lightA = Math.atan2(cy - b.sy, cx - b.sx);
+    const lg = ctx.createRadialGradient(b.sx + Math.cos(lightA) * rr * .45, b.sy + Math.sin(lightA) * rr * .45, rr * .08,
+                                        b.sx, b.sy, rr * 1.3);
+    lg.addColorStop(0, 'rgba(255,255,255,.42)'); lg.addColorStop(.45, 'rgba(255,255,255,.04)');
+    lg.addColorStop(.78, 'rgba(0,0,0,.28)'); lg.addColorStop(1, 'rgba(0,0,0,.66)');
+    ctx.fillStyle = lg;
+    ctx.beginPath(); ctx.arc(b.sx, b.sy, rr * 1.35, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,.20)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(b.sx, b.sy, rr, 0, Math.PI * 2); ctx.stroke();
+
+    const showMoons = cam.zoom >= 1.12 || state.selectedPlanet === b.p.agent || state.hover === b.p.agent;
+    if(!showMoons) return;
+    bodies.filter(x => x.kind === 'moon' && x.p.agent === b.p.agent).forEach(mb => {
+      ctx.globalAlpha = state.selectedPlanet === b.p.agent ? 1 : 0.78;
+      ctx.fillStyle = PROV[mb.m.provider] || '#cfd3ff';
+      ctx.beginPath(); ctx.arc(mb.sx, mb.sy, mb.r, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      if(mb.r > 3){
+        ctx.fillStyle = 'rgba(0,0,0,.4)';
+        ctx.beginPath(); ctx.arc(mb.sx + mb.r * .35, mb.sy + mb.r * .35, mb.r * .68, 0, Math.PI * 2); ctx.fill();
+      }
+    });
+
+
+  });
+
+  // labels last, so nothing covers them: selected first, then hovered, then the rest
+  const labelBoxes = [];
+  const place = (x, y, w, h) => {
+    for(const b of labelBoxes)
+      if(Math.abs(b.x - x) < (b.w + w) / 2 + 8 && Math.abs(b.y - y) < (b.h + h) / 2 + 6) return false;
+    labelBoxes.push({ x, y, w, h });
+    return true;
+  };
+  const drawLabel = b => {
+    const rr = b.rr, fs = Math.max(11, Math.min(15, rr * 0.6));
+    const small = Math.max(9.5, Math.min(12.5, rr * 0.45));
+    const ly = b.sy + rr + Math.max(15, rr * 0.5);
+    ctx.font = `600 ${fs}px ${bodyFont()}`;
+    const w1 = ctx.measureText(b.p.agent).width;
+    ctx.textAlign = 'center';
+    ctx.font = `500 ${small}px ui-monospace, Menlo, monospace`;
+    const w2 = ctx.measureText(fmt(b.p.tokens)).width;
+    const pw = Math.max(w1, w2) + 16, ph = fs + 24;
+    if(!place(b.sx, (ly - fs - 4) + ph / 2, pw, ph)) return false;
+    roundRect(b.sx - pw / 2, ly - fs - 4, pw, ph, 8);
+    ctx.fillStyle = 'rgba(4,5,10,.66)'; ctx.fill();
+    ctx.strokeStyle = (state.selectedPlanet === b.p.agent) ? 'rgba(255,255,255,.34)' : 'rgba(255,255,255,.08)';
+    ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = (state.selectedPlanet === b.p.agent) ? '#fff' : 'rgba(240,240,250,.95)';
+    ctx.font = `600 ${fs}px ${bodyFont()}`;
+    ctx.fillText(b.p.agent, b.sx, ly);
+    ctx.fillStyle = 'rgba(206,212,238,.78)';
+    ctx.font = `500 ${small}px ui-monospace, Menlo, monospace`;
+    ctx.fillText(fmt(b.p.tokens), b.sx, ly + 15);
+    return true;
+  };
+  const plist = bodies.filter(b => b.kind === 'planet');
+  const order = [
+    ...plist.filter(b => b.p.agent === state.selectedPlanet),
+    ...plist.filter(b => b.p.agent === state.hover && b.p.agent !== state.selectedPlanet),
+    ...plist.filter(b => b.p.agent !== state.selectedPlanet && b.p.agent !== state.hover).reverse(),
+  ];
+  let hidden = 0;
+  order.forEach(b => { if(!drawLabel(b)) hidden++; });
+  state.hiddenLabels = hidden;
+
+  const selP = bodies.find(b => b.kind === 'planet' && state.selectedPlanet === b.p.agent);
+  if(selP){
+    ctx.textAlign = 'center';
+    // label only the biggest moons, and never on top of each other
+    bodies.filter(b => b.kind === 'moon' && b.p.agent === selP.p.agent)
+      .sort((a, b) => b.m.tokens - a.m.tokens)
+      .slice(0, 6)
+      .forEach(b => {
+        const ly = b.sy - Math.max(7, b.r + 6);
+        ctx.font = '500 10.5px ui-monospace, Menlo, monospace';
+        const tw = ctx.measureText(b.m.model).width + 10;
+        if(!place(b.sx, ly - 5, tw, 14)) return;
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(0,0,0,.95)'; ctx.shadowBlur = 6;
+        ctx.fillStyle = 'rgba(255,255,255,.9)';
+        ctx.fillText(b.m.model, b.sx, ly);
+        ctx.shadowBlur = 0;
+      });
+  }
+
+  document.getElementById('zoomtag').textContent = `zoom ${cam.zoom.toFixed(2)}× · tilt ${Math.round(cam.pitch)}°`;
+  const moons = bodies.filter(b => b.kind === 'moon').length;
+  document.getElementById('hud').textContent =
+    W < 620 ? `${list.length} planets · ${moons} moons · ${fmt(TOTAL)}`
+            : `${list.length} planets · ${moons} moons · ${fmt(TOTAL)} tokens`
+              + (state.hiddenLabels ? ` · ${state.hiddenLabels} labels hidden, hover a planet` : '');
 }
 
-function modelTip(model, agent){
-  const m = models.find(x => x.model === model && x.agent === agent);
-  if(!m) return '';
-  return `<div class="th">${esc(model)}</div>
-    <div class="row"><span>${esc(agent)}</span><span>${esc(m.provider)}</span></div>
-    <div class="row"><span>tokens</span><span>${fmt(m.tokens)}</span></div>
-    <div class="row"><span>cost</span><span>${money(m.cost)}</span></div>
-    <div class="row"><span>requests</span><span>${m.requests.toLocaleString()}</span></div>
-    <div class="row" style="margin-top:4px;color:#9a9aa8"><span>click for detail</span><span></span></div>`;
-}
+/* ---------- interaction ---------- */
+let drag = null;
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  drag = { x: e.clientX, y: e.clientY, yaw: target.yaw, pitch: target.pitch, moved: 0 };
+  cv.classList.add('dragging');
+});
+cv.addEventListener('pointermove', e => {
+  if(!drag){
+    const r = cv.getBoundingClientRect();
+    const hit = Orbit3D.hitTest(hitBodies, e.clientX - r.left, e.clientY - r.top);
+    const name = (hit >= 0 && lastBodies[hit] && lastBodies[hit].kind === 'planet') ? lastBodies[hit].p.agent : null;
+    if(name !== state.hover){ state.hover = name; render(); }
+    cv.style.cursor = hit >= 0 ? 'pointer' : 'grab';
+    return;
+  }
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.moved += Math.abs(dx) + Math.abs(dy);
+  target.yaw = drag.yaw + dx * 0.3;
+  target.pitch = Math.max(8, Math.min(86, drag.pitch - dy * 0.22));
+});
+cv.addEventListener('pointerup', e => {
+  cv.classList.remove('dragging');
+  if(drag && drag.moved < 6){
+    const r = cv.getBoundingClientRect();
+    const hit = Orbit3D.hitTest(hitBodies, e.clientX - r.left, e.clientY - r.top);
+    if(hit >= 0 && lastBodies[hit]){
+      const b = lastBodies[hit];
+      if(b.kind === 'planet') explorePlanet(b.p.agent);
+      else showModel(b.m.model, b.m.agent);
+    } else {
+      state.selected = null; state.selectedPlanet = null; frameAll(); resetPanel(); render();
+    }
+  }
+  drag = null;
+});
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  target.zoom = Math.max(0.55, Math.min(4.5, target.zoom * (e.deltaY > 0 ? 0.9 : 1.11)));
+}, { passive: false });
+cv.addEventListener('dblclick', () => { frameAll(); render(); });
+function frameAll(){ target.panX = 0; target.panY = 0; target.zoom = 1; target.pitch = 52; target.yaw = 24; }
 
 /* ---------- panel ---------- */
 const panel = { title: document.getElementById('panelTitle'), hint: document.getElementById('panelHint'),
                 body: document.getElementById('panelBody') };
-
-function focusAgent(name){
-  focused = name;
-  render();
-  if(!name){ resetPanel(); return; }
-  const a = agents.find(x => x.agent === name);
-  const mine = models.filter(m => m.agent === name);
+function resetPanel(){
+  panel.title.textContent = 'Pick a planet';
+  panel.hint.textContent = 'Each planet is an agent; its moons are the models it used, sized by tokens. '
+    + 'Drag to rotate, scroll to zoom, click a planet or moon for detail.';
+  panel.body.innerHTML = `<div class="rank"><b>${allAgents.length}</b> agents · <b>${allModels.length}</b> models ·
+    <b>${fmt(TOTAL)}</b> tokens · <b>${money(DATA.totals.cost)}</b> at list prices</div>`;
+}
+function explorePlanet(name){
+  state.selectedPlanet = name; state.selected = null;
+  target.zoom = Math.max(target.zoom, 1.7);
+  const a = allAgents.find(x => x.agent === name);
+  const mine = allModels.filter(m => m.agent === name).sort((x, y) => y.tokens - x.tokens);
   const cost = mine.reduce((s, m) => s + m.cost, 0);
   const reqs = mine.reduce((s, m) => s + m.requests, 0);
   panel.title.textContent = name;
-  panel.hint.textContent = 'System focus — click a planet for the model breakdown, or click the star again to zoom out.';
+  panel.hint.textContent = `planet · ${mine.length} moon${mine.length === 1 ? '' : 's'} — its models. Pick one for the breakdown.`;
   panel.body.innerHTML = `
     <div class="grid2">
       <div class="kv">tokens<b>${fmt(a.tokens)}</b></div>
       <div class="kv">est. cost<b>${money(cost)}</b></div>
       <div class="kv">requests<b>${reqs.toLocaleString()}</b></div>
-      <div class="kv">models<b>${mine.length}</b></div>
+      <div class="kv">share of all<b>${(100 * a.tokens / TOTAL).toFixed(1)}%</b></div>
     </div>
-    <div class="rank">${(100 * a.tokens / total).toFixed(1)}% of everything you have ever logged.</div>
-    <div class="rank" style="margin-top:8px">biggest model: <b>${mine[0] ? esc(mine[0].model) : '—'}</b>
-      ${mine[0] ? `(${fmt(mine[0].tokens)})` : ''}</div>`;
-}
-
-function selectModel(model, agent){
-  const row = models.find(m => m.model === model && m.agent === agent);
-  if(!row) return;
-  const d = Galaxy.detailFor(row, models);
-  focused = agent;
+    <div class="moons">${mine.slice(0, 8).map(m => `
+      <button class="moonbtn" data-model="${esc(m.model)}" data-agent="${esc(m.agent)}">
+        <i style="background:${PROV[m.provider] || '#cfd3ff'}"></i>
+        <span class="m">${esc(m.model)}</span><span class="t">${fmt(m.tokens)}</span>
+      </button>`).join('')}
+      ${mine.length > 8 ? `<div class="rank">+ ${mine.length - 8} more models orbiting as moons</div>` : ''}
+    </div>`;
+  panel.body.querySelectorAll('.moonbtn').forEach(b =>
+    b.addEventListener('click', () => showModel(b.dataset.model, b.dataset.agent)));
   render();
+}
+function showModel(model, agent){
+  const row = allModels.find(m => m.model === model && m.agent === agent);
+  if(!row) return;
+  const d = Orbit3D.detailFor(row, allModels);
+  state.selected = { model, agent }; state.selectedPlanet = agent;
   panel.title.textContent = d.model;
-  panel.hint.textContent = 'Model detail — shares are of all tokens logged across every machine.';
-  const parts = [['input', d.input, '#c084fc'], ['output', d.output, '#38bdf8'],
-                 ['cached read', d.cache_read, '#5eead4'], ['cache write', d.cache_write, '#ffb46e']];
+  panel.hint.textContent = `moon of ${d.agent} · shares are of every token logged`;
+  const parts = [['input', d.input, cssVar('--v1')], ['output', d.output, cssVar('--v3')],
+                 ['cached read', d.cache_read, cssVar('--mint')], ['cache write', d.cache_write, cssVar('--amber')]];
   const sum = parts.reduce((s, p) => s + p[1], 0) || 1;
   panel.body.innerHTML = `
-    <div class="d-tags">
-      <span class="tag agent">${esc(d.agent)}</span>
+    <div class="tags"><span class="tag agent">${esc(d.agent)}</span>
       <span class="tag">${esc(d.provider)}</span>
-      <span class="tag">${d.requests.toLocaleString()} requests</span>
-    </div>
-    <div class="grid2">
-      <div class="kv">tokens<b>${fmt(d.tokens)}</b></div>
-      <div class="kv">est. cost<b>${money(d.cost)}</b></div>
-    </div>
+      <span class="tag">${d.requests.toLocaleString()} requests</span></div>
+    <div class="grid2"><div class="kv">tokens<b>${fmt(d.tokens)}</b></div>
+      <div class="kv">est. cost<b>${money(d.cost)}</b></div></div>
     <div class="mix">${parts.map(p => `<span style="width:${(100 * p[1] / sum).toFixed(2)}%;background:${p[2]}"></span>`).join('')}</div>
     <div class="mixkey">${parts.map(p => `<span><i style="background:${p[2]}"></i>${p[0]} ${fmt(p[1])}</span>`).join('')}</div>
-    <div class="rank">
-      <b>${d.shareOfAll}%</b> of all tokens logged · <b>${d.shareOfAgent}%</b> of ${esc(d.agent)}'s tokens<br>
-      ranked <b>#${d.rankAll}</b> of ${models.length} models overall · <b>#${d.rankInAgent}</b> of
-      ${d.modelsInAgent} in this system
-    </div>`;
+    <div class="rank"><b>${d.shareOfAll}%</b> of all tokens · <b>${d.shareOfAgent}%</b> of ${esc(d.agent)}<br>
+      ranked <b>#${d.rankAll}</b> of ${allModels.length} models overall · <b>#${d.rankInAgent}</b>
+      of ${d.modelsInAgent} in this system</div>
+    <div class="moons"><button class="moonbtn" data-back="1"><span class="m">← back to the planet</span></button></div>`;
+  panel.body.querySelector('[data-back]').addEventListener('click', () => explorePlanet(agent));
+  render();
 }
 
-function resetPanel(){
-  panel.title.textContent = 'Pick a planet';
-  panel.hint.textContent = 'Each star is an agent — Claude Code, Codex, OpenCode. Its planets are the models it '
-    + 'used, sized by how many tokens that model burned. Click a star to zoom into a system, a planet for its breakdown.';
-  panel.body.innerHTML = `<div class="rank">
-      <b>${agents.length}</b> agents · <b>${models.length}</b> models · <b>${fmt(total)}</b> tokens ·
-      <b>${money(DATA.totals.cost)}</b> at list prices</div>`;
+/* ---------- controls ---------- */
+document.getElementById('modeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  state.mode = b.dataset.mode;
+  [...e.currentTarget.children].forEach(c => c.classList.toggle('on', c === b));
+  state.selectedPlanet = null; frameAll();
+  target.zoom = state.mode === 'inner' ? 1.25 : 1;
+  resetPanel(); render();
+});
+const playBtn = document.getElementById('playBtn');
+playBtn.addEventListener('click', () => {
+  state.playing = !state.playing;
+  playBtn.textContent = state.playing ? '❚❚ pause' : '▶ play';
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  state.selected = null; state.selectedPlanet = null; frameAll(); resetPanel(); render();
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){ state.selected = null; state.selectedPlanet = null; frameAll(); resetPanel(); render(); }
+});
+
+/* ---------- loop + boot ---------- */
+function resize(){
+  const wrap = document.getElementById('skywrap');
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = Math.max(340, wrap.clientWidth);
+  H = Math.max(420, Math.min(940, Math.round(W * (W < 720 ? 1.02 : 0.68))));
+  cv.width = W * DPR; cv.height = H * DPR;
+  cv.style.height = H + 'px';
+  buildStars(W * DPR, H * DPR);
+  render();
+}
+addEventListener('resize', () => { clearTimeout(resize._t); resize._t = setTimeout(resize, 120); });
+
+let last = performance.now();
+function tick(now){
+  const dt = Math.min(50, now - last) / 1000; last = now;
+  if(state.playing) state.t += dt * (state.mode === 'inner' ? 0.55 : 0.34);
+  const k = 1 - Math.pow(0.002, dt);
+  let dirty = false;
+  for(const key of ['yaw','pitch','zoom','panX','panY']){
+    const d = target[key] - cam[key];
+    if(Math.abs(d) > 0.0004){ cam[key] += d * k; dirty = true; }
+  }
+  if(state.playing || dirty) render();
+  requestAnimationFrame(tick);
 }
 
-/* ---------- tooltip ---------- */
-function showTip(ev, html){ const t = document.getElementById('tip'); t.innerHTML = html; t.style.opacity = 1; moveTip(ev); }
-function moveTip(ev){
-  const t = document.getElementById('tip');
-  t.style.left = Math.min(ev.clientX + 14, innerWidth - 300) + 'px';
-  t.style.top = Math.max(8, ev.clientY - 60) + 'px';
-}
-function hideTip(){ document.getElementById('tip').style.opacity = 0; }
-
-/* ---------- chrome ---------- */
-document.getElementById('galaxySub').textContent =
-  `${agents.length} agents · ${models.length} models · ${DATA.range.start || ''} → ${DATA.range.end || ''}`;
-document.getElementById('legend').innerHTML = DATA.by_provider.filter(p => p.tokens > 0).slice(0, 9)
-  .map(p => `<span><i style="background:${PROVIDER_COLOR[p.provider]}"></i>${esc(p.provider)}</span>`).join('')
-  + `<span style="color:var(--muted)">planet colour = provider · size = tokens</span>`;
-
-addEventListener('keydown', e => { if(e.key === 'Escape'){ focused = null; render(); resetPanel(); } });
-addEventListener('click', e => { if(!e.target.closest('#galaxy') && !e.target.closest('.panel')){ /* keep selection */ } });
-document.querySelectorAll('[data-hermes-send]').forEach(el => el.addEventListener('click', () => {
-  if(window.hermes && window.hermes.send) window.hermes.send(el.dataset.hermesSend);
-}));
-
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.getElementById('lede').innerHTML =
+  `Every agent you have run is a planet, sized by the tokens it burned; each planet's moons are the models it used. `
+  + `The sun is all <b>${fmt(TOTAL)}</b> tokens. Drag to rotate the map`
+  + (reduced ? '.' : ', or press play to watch the orbits.');
+resize();
 resetPanel();
-render();
+if(!reduced) playBtn.click();
+requestAnimationFrame(tick);
 </script>
 </body>
 </html>
